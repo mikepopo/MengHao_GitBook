@@ -4,6 +4,7 @@ import { getDataFromCache } from '@/lib/cache/cache_manager'
 import { siteConfig } from '@/lib/config'
 import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import { DynamicLayout } from '@/themes/theme'
+import { isExport } from '@/lib/utils/buildMode'
 import { getPageBlockCacheKey } from '@/lib/db/notion/getPostBlocks'
 
 const Index = props => {
@@ -55,7 +56,7 @@ export async function getStaticProps({ params: { keyword, page }, locale }) {
 export function getStaticPaths() {
   return {
     paths: [{ params: { keyword: 'NotionNext', page: '1' } }],
-    fallback: true
+    fallback: isExport() ? false : true
   }
 }
 
