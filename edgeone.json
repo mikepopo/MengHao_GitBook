@@ -1,7 +1,7 @@
 {
   "nodeVersion": "22.21.1",
   "installCommand": "yarn install --frozen-lockfile --ignore-optional --cache-folder /tmp/yarn-cache",
-  "buildCommand": "yarn cross-env EDGEONE_BUILD=true yarn build",
+  "buildCommand": "if [ -z \"$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY\" ] && [ -z \"$CLERK_SECRET_KEY\" ] && [ -z \"$UUID_REDIRECT\" ] && [ ! -f .env ] && [ ! -f .env.local ] && [ ! -f .env.production ] && [ ! -f .env.production.local ]; then mv middleware.ts middleware.ts.edgeone-build && trap 'mv middleware.ts.edgeone-build middleware.ts' EXIT; else :; fi && yarn cross-env EDGEONE_BUILD=true yarn build",
   "outputDirectory": ".next",
   "redirects": [
     {
