@@ -1,6 +1,6 @@
 {
   "nodeVersion": "22.21.1",
-  "installCommand": "yarn install --frozen-lockfile",
+  "installCommand": "yarn install --frozen-lockfile --ignore-optional",
   "buildCommand": "yarn build",
   "outputDirectory": ".next",
   "redirects": [
