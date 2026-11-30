@@ -2,6 +2,7 @@ import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
 import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import { DynamicLayout } from '@/themes/theme'
+import { isExport } from '@/lib/utils/buildMode'
 
 /**
  * 分类页
@@ -67,6 +68,6 @@ export async function getStaticPaths() {
     paths: categories.map(category => ({
       params: { category: category?.name }
     })),
-    fallback: true
+    fallback: isExport() ? false : true
   }
 }
