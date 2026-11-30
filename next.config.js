@@ -252,7 +252,7 @@ const nextConfig = {
   },
 
   // 默认将feed重定向至 /public/rss/feed.xml
-  redirects: process.env.EXPORT
+  redirects: process.env.EXPORT || process.env.EDGEONE_BUILD === 'true'
     ? undefined
     : () => {
       return [
@@ -264,7 +264,7 @@ const nextConfig = {
       ]
     },
   // 重写url
-  rewrites: process.env.EXPORT
+  rewrites: process.env.EXPORT || process.env.EDGEONE_BUILD === 'true'
     ? undefined
     : () => {
       // 处理多语言重定向
