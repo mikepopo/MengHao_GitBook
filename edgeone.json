@@ -1,0 +1,27 @@
+{
+  "nodeVersion": "22.21.1",
+  "installCommand": "yarn install --frozen-lockfile",
+  "buildCommand": "yarn build",
+  "outputDirectory": ".next",
+  "redirects": [
+    {
+      "source": "/feed",
+      "destination": "/rss/feed.xml",
+      "statusCode": 301
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/rss/feed.xml",
+      "destination": "/api/rss"
+    },
+    {
+      "source": "/rss/atom.xml",
+      "destination": "/api/rss?format=atom"
+    },
+    {
+      "source": "/rss/feed.json",
+      "destination": "/api/rss?format=json"
+    }
+  ]
+}
