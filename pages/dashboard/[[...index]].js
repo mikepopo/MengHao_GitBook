@@ -2,6 +2,7 @@ import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
 import { resolvePostProps } from '@/lib/db/SiteDataApi'
 import { DynamicLayout } from '@/themes/theme'
+import { isExport } from '@/lib/utils/buildMode'
 import PropTypes from 'prop-types'
 
 /**
@@ -50,7 +51,7 @@ export const getStaticPaths = () => {
       { params: { index: ['order'] } },
       { params: { index: ['affiliate'] } }
     ],
-    fallback: 'blocking' // 或者 true，阻塞式渲染
+    fallback: isExport() ? false : 'blocking' // 或者 true，阻塞式渲染
   }
 }
 
