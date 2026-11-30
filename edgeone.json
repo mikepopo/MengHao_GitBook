@@ -1,27 +1,13 @@
 {
   "nodeVersion": "22.21.1",
   "installCommand": "yarn install --frozen-lockfile --ignore-optional --cache-folder /tmp/yarn-cache",
-  "buildCommand": "if [ -z \"$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY\" ] && [ -z \"$CLERK_SECRET_KEY\" ] && [ -z \"$UUID_REDIRECT\" ] && [ ! -f .env ] && [ ! -f .env.local ] && [ ! -f .env.production ] && [ ! -f .env.production.local ]; then mv middleware.ts middleware.ts.edgeone-build && trap 'mv middleware.ts.edgeone-build middleware.ts' EXIT; else :; fi && yarn cross-env EDGEONE_BUILD=true yarn build",
-  "outputDirectory": ".next",
+  "buildCommand": "if [ -z \"$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY\" ] && [ -z \"$CLERK_SECRET_KEY\" ] && [ -z \"$UUID_REDIRECT\" ] && [ ! -f .env ] && [ ! -f .env.local ] && [ ! -f .env.production ] && [ ! -f .env.production.local ]; then mv middleware.ts middleware.ts.edgeone-build && trap 'mv middleware.ts.edgeone-build middleware.ts' EXIT; else :; fi && yarn cross-env EDGEONE_BUILD=true NEXT_PUBLIC_LINK=https://www.mhblog.work yarn export",
+  "outputDirectory": "out",
   "redirects": [
     {
       "source": "/feed",
       "destination": "/rss/feed.xml",
       "statusCode": 301
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/rss/feed.xml",
-      "destination": "/api/rss"
-    },
-    {
-      "source": "/rss/atom.xml",
-      "destination": "/api/rss?format=atom"
-    },
-    {
-      "source": "/rss/feed.json",
-      "destination": "/api/rss?format=json"
     }
   ]
 }

@@ -199,6 +199,7 @@ const nextConfig = {
     ignoreDuringBuilds: true
   },
   output: getOutput(),
+  trailingSlash: isExport(),
   staticPageGenerationTimeout: getStaticPageGenerationTimeoutSec(),
 
   // 性能优化配置
@@ -225,6 +226,7 @@ const nextConfig = {
       locales: locales
     },
   images: {
+    unoptimized: isExport(),
     // 图片压缩和格式优化
     formats: ['image/avif', 'image/webp'],
     // 图片尺寸优化
