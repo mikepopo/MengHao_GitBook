@@ -69,6 +69,8 @@ function getNavPagesWithLatest(allNavPages, latestPosts, post) {
       title: item.title || '',
       pageCoverThumbnail: item.pageCoverThumbnail || '',
       category: item.category || null,
+      course: item.course || '',
+      order: Number(item.order) || 0,
       tags: item.tags || null,
       summary: item.summary || null,
       slug: item.slug,
@@ -110,6 +112,10 @@ const LayoutBase = props => {
   const [tocVisible, changeTocVisible] = useState(false)
   const [pageNavVisible, changePageNavVisible] = useState(false)
   const [filteredNavPages, setFilteredNavPages] = useState(allNavPages)
+  const pathname = decodeURIComponent(router.asPath.split('?')[0]).replace(/\/+$/, '')
+  const currentCourseSlug = pathname.split('/').filter(Boolean)[0]
+  const isCourseHome = !pathname
+  const isCourseSpace = (props.coursePages || []).some(course => course.slug === currentCourseSlug)
 
   const searchModal = useRef(null)
 
@@ -148,11 +154,11 @@ const LayoutBase = props => {
           id='wrapper'
           className={`${siteConfig('LAYOUT_SIDEBAR_REVERSE') ? 'flex-row-reverse' : ''} relative flex justify-between w-full gap-x-6 h-full mx-auto max-w-screen-4xl`}>
           {/* 左侧推拉抽屉 */}
-          {fullWidth ? null : (
+          {fullWidth || isCourseHome ? null : (
             <div className={'hidden md:block relative z-10 '}>
-              <div className='w-80 pt-14 pb-4 sticky top-0 h-screen flex justify-between flex-col'>
+              <div className={'w-80 ' + (isCourseSpace ? 'pt-28' : 'pt-14') + ' pb-4 sticky top-0 h-screen flex justify-between flex-col'}>
                 {/* 导航 */}
-                <div className='overflow-y-scroll scroll-hidden pt-10 pl-5'>
+                <div className={'overflow-y-scroll scroll-hidden ' + (isCourseSpace ? 'pt-4' : 'pt-10') + ' pl-5'}>
                   {/* 嵌入 */}
                   {slotLeft}
 
@@ -168,10 +174,10 @@ const LayoutBase = props => {
           {/* 中间内容区域 */}
           <div
             id='center-wrapper'
-            className='flex flex-col justify-between w-full relative z-10 pt-14 min-h-screen'>
+            className={'flex flex-col justify-between w-full relative z-10 ' + (isCourseSpace ? 'pt-28' : 'pt-14') + ' min-h-screen'}>
             <div
               id='container-inner'
-              className={`w-full ${fullWidth ? 'px-5' : 'max-w-3xl px-3 lg:px-0'} justify-center mx-auto`}>
+              className={`w-full ${fullWidth ? 'px-5' : isCourseHome ? 'max-w-6xl px-5 lg:px-8' : 'max-w-3xl px-3 lg:px-0'} justify-center mx-auto`}>
               {slotTop}
               <WWAds className='w-full' orientation='horizontal' />
 
@@ -183,9 +189,9 @@ const LayoutBase = props => {
             </div>
 
             {/* 底部 */}
-            <div className='md:hidden'>
+            {!isCourseHome && <div className='md:hidden'>
               <Footer {...props} />
-            </div>
+            </div>}
           </div>
 
           {/*  右侧 */}
@@ -194,7 +200,7 @@ const LayoutBase = props => {
               className={
                 'w-72 hidden 2xl:block dark:border-transparent flex-shrink-0 relative z-10 '
               }>
-              <div className='py-14 sticky top-0'>
+              <div className={'sticky top-0 ' + (isCourseSpace ? 'py-28' : 'py-14')}>
                 <ArticleInfo post={props?.post ? props?.post : props.notice} />
 
                 <div>
@@ -229,10 +235,10 @@ const LayoutBase = props => {
         <JumpToTopButton />
 
         {/* 移动端导航抽屉 */}
-        <PageNavDrawer {...props} filteredNavPages={filteredNavPages} />
+        {!isCourseHome && <PageNavDrawer {...props} filteredNavPages={filteredNavPages} />}
 
         {/* 移动端底部导航栏 */}
-        <BottomMenuBar {...props} />
+        {!isCourseHome && <BottomMenuBar {...props} />}
       </div>
     </ThemeGlobalGitbook.Provider>
   )
@@ -245,47 +251,63 @@ const LayoutBase = props => {
  * @returns
  */
 const LayoutIndex = props => {
-  const router = useRouter()
-  const index = siteConfig('GITBOOK_INDEX_PAGE', 'about', CONFIG)
-  const [hasRedirected, setHasRedirected] = useState(false) // 添加状态追踪是否已重定向
+  const courses = (props.coursePages || [])
+    .slice()
+    .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
+  const colorBySlug = {
+    python: 'bg-sky-700',
+    mysql: 'bg-cyan-700',
+    cpp: 'bg-blue-700',
+    'deep-learning': 'bg-orange-600',
+    'point-cloud': 'bg-emerald-600',
+    robotics: 'bg-violet-600'
+  }
 
-  useEffect(() => {
-    const tryRedirect = async () => {
-      if (!hasRedirected) {
-        // 仅当未重定向时执行
-        setHasRedirected(true) // 更新状态，防止多次执行
+  return (
+    <div className='w-full py-10 md:py-14'>
+      <section className='mx-auto max-w-6xl rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-black px-5 py-8 md:px-8 md:py-10'>
+        <div className='mb-7 text-center'>
+          <h1 className='text-3xl md:text-4xl font-bold text-gray-900 dark:text-gray-100'>
+            我的学习知识库
+          </h1>
+          <p className='mt-3 text-lg md:text-xl text-gray-500 dark:text-gray-400'>
+            记录学习过程，构建个人知识体系
+          </p>
+        </div>
 
-        // 重定向到指定文章
-        await router.push(index)
-
-        // 使用setTimeout检查页面加载情况
-        setTimeout(() => {
-          const article = document.querySelector(
-            '#article-wrapper #notion-article'
-          )
-          if (!article) {
-            console.log('请检查您的Notion数据库中是否包含此slug页面： ', index)
-
-            // 显示错误信息
-            const containerInner = document.querySelector(
-              '#theme-gitbook #container-inner'
-            )
-            const newHTML = `<h1 class="text-3xl pt-12 dark:text-gray-300">配置有误</h1><blockquote class="notion-quote notion-block-ce76391f3f2842d386468ff1eb705b92"><div>请在您的notion中添加一个slug为${index}的文章</div></blockquote>`
-            containerInner?.insertAdjacentHTML('afterbegin', newHTML)
-          }
-        }, 2000)
-      }
-    }
-
-    if (index) {
-      console.log('重定向', index)
-      tryRedirect()
-    } else {
-      console.log('无重定向', index)
-    }
-  }, [index, hasRedirected]) // 将 hasRedirected 作为依赖确保状态变更时更新
-
-  return null // 不渲染任何内容
+        {courses.length > 0 ? (
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
+            {courses.map(course => (
+              <SmartLink
+                key={course.slug}
+                href={course.href || '/' + course.slug}
+                className='group block h-full'>
+                <div className='flex h-52 flex-col items-center justify-center rounded-2xl border border-gray-200 px-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg dark:border-gray-800 dark:hover:border-gray-600'>
+                  <div
+                    className={
+                      'flex h-20 w-20 items-center justify-center rounded-2xl text-xl font-bold text-white ' +
+                      (colorBySlug[course.slug] || 'bg-gray-700')
+                    }>
+                    {course.icon || course.title.slice(0, 2)}
+                  </div>
+                  <div className='mt-4 text-lg font-medium text-gray-900 dark:text-gray-100'>
+                    {course.title}
+                  </div>
+                  <div className='mt-2 text-base text-gray-500 transition-colors group-hover:text-green-600 dark:text-gray-400'>
+                    进入课程 →
+                  </div>
+                </div>
+              </SmartLink>
+            ))}
+          </div>
+        ) : (
+          <div className='py-12 text-center text-gray-500'>
+            课程内容正在同步，请稍后刷新
+          </div>
+        )}
+      </section>
+    </div>
+  )
 }
 
 /**

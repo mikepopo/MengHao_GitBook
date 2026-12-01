@@ -1,7 +1,6 @@
 import LazyImage from '@/components/LazyImage'
 import { siteConfig } from '@/lib/config'
 import SmartLink from '@/components/SmartLink'
-import CONFIG from '../config'
 
 /**
  * Logo区域
@@ -13,7 +12,7 @@ export default function LogoBar(props) {
   return (
     <div id='logo-wrapper' className='w-full flex items-center mr-2'>
       <SmartLink
-        href={`/${siteConfig('GITBOOK_INDEX_PAGE', '', CONFIG)}`}
+        href='/'
         className='flex text-lg font-bold md:text-2xl dark:text-gray-200 items-center'>
         <LazyImage
           src={siteInfo?.icon}

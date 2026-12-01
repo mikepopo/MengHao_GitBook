@@ -5,6 +5,35 @@ const { extractLangPrefix } = require('./lib/utils/pageId')
 const { isExport } = require('./lib/utils/buildMode')
 const { getStaticPageGenerationTimeoutSec } = require('./lib/build/buildEnv')
 
+const LEGACY_COURSE_SLUG_MAP = {
+  'hw-multicamera-synchronization': 'robotics/multicamera-sync',
+  'dl-backpropagation-autograd': 'deep-learning/backpropagation',
+  'cv-feature-matching-basics': 'point-cloud/feature-matching',
+  'hw-rgbd-capture-to-pointcloud': 'point-cloud/rgbd-capture',
+  'pcd-downsample-outlier-filter': 'point-cloud/preprocessing',
+  'hw-linux-serial-usb-driver-debug': 'robotics/linux-serial',
+  'robot-dof-vs-six-axis': 'robotics/degrees-of-freedom',
+  'dev-python-conda-environment': 'python/environment',
+  'project-registration-with-or-without-initial-pose': 'point-cloud/registration-experiment-settings',
+  'dl-neural-network-forward-pass': 'deep-learning/neural-network',
+  'project-tof-multiview-cattle-registration': 'point-cloud/tof-cattle-registration',
+  'cv-rgbd-camera-basics': 'point-cloud/rgbd-camera',
+  'pcd-open3d-read-visualize-save': 'point-cloud/open3d',
+  'pcd-icp-registration-principle': 'point-cloud/icp',
+  'robot-coordinate-frames': 'robotics/coordinate-frames',
+  'project-evaluate-pointcloud-registration': 'point-cloud/evaluation',
+  'cv-pixel-to-3d-pointcloud': 'point-cloud/pixel-to-3d',
+  'dl-cnn-convolution-pooling-feature-map': 'deep-learning/cnn',
+  'robot-end-effector-gripper-basics': 'robotics/end-effector'
+}
+
+const legacyCourseRedirects = Object.entries(LEGACY_COURSE_SLUG_MAP).flatMap(
+  ([oldSlug, newSlug]) => [
+    { source: `/article/${oldSlug}`, destination: `/${newSlug}`, permanent: true },
+    { source: `/${oldSlug}`, destination: `/${newSlug}`, permanent: true }
+  ]
+)
+
 // 打包时是否分析代码
 const withBundleAnalyzer = require('@next/bundle-analyzer')({
   enabled: BLOG.BUNDLE_ANALYZER
@@ -260,7 +289,8 @@ const nextConfig = {
           source: '/feed',
           destination: '/rss/feed.xml',
           permanent: true
-        }
+        },
+        ...legacyCourseRedirects
       ]
     },
   // 重写url

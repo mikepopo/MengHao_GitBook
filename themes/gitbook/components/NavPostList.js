@@ -18,6 +18,18 @@ const NavPostList = props => {
   const { locale, currentSearch } = useGlobal()
   const router = useRouter()
 
+  const pathname = decodeURIComponent(router.asPath.split('?')[0]).replace(/\/+$/, '')
+  const currentCourseSlug = pathname.split('/').filter(Boolean)[0]
+  const coursePage = (props.coursePages || []).find(course => course.slug === currentCourseSlug)
+  const coursePosts = (filteredNavPages || [])
+    .filter(post => post.course === coursePage?.course)
+    .slice()
+    .sort((a, b) => {
+      const orderA = Number(a.order) || 9999
+      const orderB = Number(b.order) || 9999
+      return orderA - orderB || String(a.title).localeCompare(String(b.title), 'zh-CN')
+    })
+
   // 按分类将文章分组成文件夹
   const categoryFolders = groupArticles(filteredNavPages)
 
@@ -70,6 +82,48 @@ const NavPostList = props => {
     setExpandedGroups(newExpandedGroups)
   }
 
+
+  if (coursePage) {
+    const courseIntro = {
+      id: 'course-' + coursePage.slug,
+      title: '课程介绍',
+      href: coursePage.href || '/' + coursePage.slug
+    }
+
+    return (
+      <div id='posts-wrapper' className='w-full flex-grow space-y-0.5 pr-4 tracking-wider'>
+        <div className='mb-3 border-b border-gray-200 px-2 pb-3 dark:border-gray-800'>
+          <div className='text-base font-semibold text-gray-900 dark:text-gray-100'>
+            {coursePage.title}
+          </div>
+          {coursePage.summary && (
+            <p className='mt-1 line-clamp-2 text-xs leading-5 text-gray-500 dark:text-gray-400'>
+              {coursePage.summary}
+            </p>
+          )}
+        </div>
+        <BlogPostCard className='mb-2' post={courseIntro} />
+        <div className='px-2 py-2 text-xs font-semibold tracking-wider text-gray-400'>
+          章节目录
+        </div>
+        {coursePosts.length > 0 ? (
+          coursePosts.map((post, index) => (
+            <div key={post.id} className='ml-1 flex items-start gap-1'>
+              <span className='w-5 shrink-0 pt-2 text-right text-xs text-gray-400'>
+                {post.order || index + 1}.
+              </span>
+              <div className='min-w-0 flex-1'>
+                <BlogPostCard className='text-sm py-2' post={post} />
+              </div>
+            </div>
+          ))
+        ) : (
+          <p className='px-2 py-3 text-sm text-gray-400'>课程内容正在整理中</p>
+        )}
+      </div>
+    )
+  }
+
   // 空数据返回
   if (!categoryFolders || categoryFolders.length === 0) {
     // 空白内容
@@ -83,12 +137,10 @@ const NavPostList = props => {
     )
   }
   // 如果href
-  const href = siteConfig('GITBOOK_INDEX_PAGE') + ''
-
   const homePost = {
     id: '-1',
-    title: siteConfig('DESCRIPTION'),
-    href: href.indexOf('/') !== 0 ? '/' + href : href
+    title: '首页',
+    href: '/'
   }
 
   return (
