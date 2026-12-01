@@ -70,6 +70,8 @@ function getNavPagesWithLatest(allNavPages, latestPosts, post) {
       pageCoverThumbnail: item.pageCoverThumbnail || '',
       category: item.category || null,
       course: item.course || '',
+      chapter: item.chapter || '',
+      node_type: item.node_type || '',
       order: Number(item.order) || 0,
       tags: item.tags || null,
       summary: item.summary || null,

@@ -1,10 +1,12 @@
 import { siteConfig } from '@/lib/config'
+import Collapse from '@/components/Collapse'
 import { useGlobal } from '@/lib/global'
 import { useRouter } from 'next/router'
 import { useEffect, useState } from 'react'
 import CONFIG from '../config'
 import BlogPostCard from './BlogPostCard'
 import NavPostItem from './NavPostItem'
+import { buildCourseNavigation } from './courseNavigation.mjs'
 
 /**
  * 博客列表滚动分页
@@ -35,6 +37,24 @@ const NavPostList = props => {
 
   // 存放被展开的分组
   const [expandedGroups, setExpandedGroups] = useState([])
+  const [expandedChapters, setExpandedChapters] = useState([])
+  const { chapters, ungrouped } = buildCourseNavigation(coursePosts)
+
+  useEffect(() => {
+    if (!coursePage) return
+    const activeChapter = chapters.find(chapter =>
+      chapter.page?.href === pathname || chapter.items.some(post => post.href === pathname)
+    )
+    setExpandedChapters(activeChapter ? [activeChapter.name] : chapters.length ? [chapters[0].name] : [])
+    // A route or search result change resets the active chapter; clicking a toggle does not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, filteredNavPages, coursePage?.slug])
+
+  const toggleChapter = name => {
+    setExpandedChapters(current => current.includes(name)
+      ? current.filter(item => item !== name)
+      : [...current, name])
+  }
 
   // 是否排他折叠，一次只展开一个文件夹
   const GITBOOK_EXCLUSIVE_COLLAPSE = siteConfig(
@@ -107,16 +127,49 @@ const NavPostList = props => {
           章节目录
         </div>
         {coursePosts.length > 0 ? (
-          coursePosts.map((post, index) => (
-            <div key={post.id} className='ml-1 flex items-start gap-1'>
-              <span className='w-5 shrink-0 pt-2 text-right text-xs text-gray-400'>
-                {post.order || index + 1}.
-              </span>
-              <div className='min-w-0 flex-1'>
-                <BlogPostCard className='text-sm py-2' post={post} />
+          <>
+            {chapters.map(chapter => {
+              const expanded = expandedChapters.includes(chapter.name)
+              return (
+                <div key={chapter.name}>
+                  <div className='flex items-center rounded-md hover:bg-gray-50 dark:hover:bg-gray-900'>
+                    {chapter.page ? (
+                      <div className='min-w-0 flex-1'>
+                        <BlogPostCard className='text-sm py-2 font-medium' post={chapter.page} />
+                      </div>
+                    ) : (
+                      <button type='button' onClick={() => toggleChapter(chapter.name)}
+                        aria-expanded={expanded} className='min-w-0 flex-1 px-2 py-2 text-left text-sm font-medium'>
+                        {chapter.name}
+                      </button>
+                    )}
+                    <button type='button' onClick={() => toggleChapter(chapter.name)}
+                      aria-expanded={expanded} aria-label={`${expanded ? '收起' : '展开'}${chapter.name}`}
+                      className='shrink-0 rounded-md px-3 py-2 text-gray-500 hover:text-gray-900 dark:hover:text-gray-200'>
+                      <i aria-hidden='true' className={`fas fa-chevron-left transition-transform ${expanded ? '-rotate-90' : ''}`} />
+                    </button>
+                  </div>
+                  <Collapse isOpen={expanded} onHeightChange={props.onHeightChange}>
+                    {chapter.items.length ? chapter.items.map(post => (
+                      <div key={post.id || post.href} className='ml-3 border-l border-gray-200 pl-3 dark:border-gray-700'>
+                        <BlogPostCard className='text-sm py-2' post={post} />
+                      </div>
+                    )) : <p className='ml-6 px-2 py-2 text-xs text-gray-400'>暂无文章</p>}
+                  </Collapse>
+                </div>
+              )
+            })}
+            {ungrouped.map((post, index) => (
+              <div key={post.id || post.href} className='ml-1 flex items-start gap-1'>
+                <span className='w-5 shrink-0 pt-2 text-right text-xs text-gray-400'>
+                  {post.order || index + 1}.
+                </span>
+                <div className='min-w-0 flex-1'>
+                  <BlogPostCard className='text-sm py-2' post={post} />
+                </div>
               </div>
-            </div>
-          ))
+            ))}
+          </>
         ) : (
           <p className='px-2 py-3 text-sm text-gray-400'>课程内容正在整理中</p>
         )}
