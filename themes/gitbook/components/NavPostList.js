@@ -6,7 +6,9 @@ import { useEffect, useState } from 'react'
 import CONFIG from '../config'
 import BlogPostCard from './BlogPostCard'
 import NavPostItem from './NavPostItem'
+import NotionIcon from '@/components/NotionIcon'
 import { buildCourseNavigation } from './courseNavigation.mjs'
+import { resolveCourse } from './resolveCourse.mjs'
 
 /**
  * 博客列表滚动分页
@@ -21,14 +23,13 @@ const NavPostList = props => {
   const router = useRouter()
 
   const pathname = decodeURIComponent(router.asPath.split('?')[0]).replace(/\/+$/, '')
-  const currentCourseSlug = pathname.split('/').filter(Boolean)[0]
-  const coursePage = (props.coursePages || []).find(course => course.slug === currentCourseSlug)
+  const coursePage = resolveCourse(props.coursePages, pathname, props.post, filteredNavPages)
   const coursePosts = (filteredNavPages || [])
     .filter(post => post.course === coursePage?.course)
     .slice()
     .sort((a, b) => {
-      const orderA = Number(a.order) || 9999
-      const orderB = Number(b.order) || 9999
+      const orderA = a.order == null || a.order === '' ? Infinity : Number(a.order)
+      const orderB = b.order == null || b.order === '' ? Infinity : Number(b.order)
       return orderA - orderB || String(a.title).localeCompare(String(b.title), 'zh-CN')
     })
 
@@ -45,7 +46,7 @@ const NavPostList = props => {
     const activeChapter = chapters.find(chapter =>
       chapter.page?.href === pathname || chapter.items.some(post => post.href === pathname)
     )
-    setExpandedChapters(activeChapter ? [activeChapter.name] : chapters.length ? [chapters[0].name] : [])
+    setExpandedChapters(activeChapter ? [activeChapter.name] : [])
     // A route or search result change resets the active chapter; clicking a toggle does not.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, filteredNavPages, coursePage?.slug])
@@ -104,57 +105,32 @@ const NavPostList = props => {
 
 
   if (coursePage) {
-    const courseIntro = {
-      id: 'course-' + coursePage.slug,
-      title: '课程介绍',
-      href: coursePage.href || '/' + coursePage.slug
-    }
-
     return (
       <div id='posts-wrapper' className='w-full flex-grow space-y-0.5 pr-4 tracking-wider'>
-        <div className='mb-3 border-b border-gray-200 px-2 pb-3 dark:border-gray-800'>
-          <div className='text-base font-semibold text-gray-900 dark:text-gray-100'>
-            {coursePage.title}
-          </div>
-          {coursePage.summary && (
-            <p className='mt-1 line-clamp-2 text-xs leading-5 text-gray-500 dark:text-gray-400'>
-              {coursePage.summary}
-            </p>
-          )}
-        </div>
-        <BlogPostCard className='mb-2' post={courseIntro} />
-        <div className='px-2 py-2 text-xs font-semibold tracking-wider text-gray-400'>
-          章节目录
-        </div>
+        <div className='mb-5 px-2 py-2 text-base'>{coursePage.title || coursePage.course}</div>
         {coursePosts.length > 0 ? (
           <>
             {chapters.map(chapter => {
               const expanded = expandedChapters.includes(chapter.name)
               return (
                 <div key={chapter.name}>
-                  <div className='flex items-center rounded-md hover:bg-gray-50 dark:hover:bg-gray-900'>
-                    {chapter.page ? (
-                      <div className='min-w-0 flex-1'>
-                        <BlogPostCard className='text-sm py-2 font-medium' post={chapter.page} />
-                      </div>
-                    ) : (
-                      <button type='button' onClick={() => toggleChapter(chapter.name)}
-                        aria-expanded={expanded} className='min-w-0 flex-1 px-2 py-2 text-left text-sm font-medium'>
-                        {chapter.name}
-                      </button>
-                    )}
-                    <button type='button' onClick={() => toggleChapter(chapter.name)}
-                      aria-expanded={expanded} aria-label={`${expanded ? '收起' : '展开'}${chapter.name}`}
-                      className='shrink-0 rounded-md px-3 py-2 text-gray-500 hover:text-gray-900 dark:hover:text-gray-200'>
-                      <i aria-hidden='true' className={`fas fa-chevron-left transition-transform ${expanded ? '-rotate-90' : ''}`} />
-                    </button>
-                  </div>
+                  <button type='button' onClick={() => toggleChapter(chapter.name)}
+                    aria-expanded={expanded} aria-label={`${expanded ? '收起' : '展开'}${chapter.name}`}
+                    className='flex min-h-10 w-full items-center rounded-md px-2 py-2 text-left text-base hover:bg-gray-50 dark:hover:bg-gray-900 dark:hover:text-gray-200'>
+                    <span className='min-w-0 flex-1'>
+                      {siteConfig('POST_TITLE_ICON') && chapter.page?.pageIcon && (
+                        <><NotionIcon icon={chapter.page.pageIcon} />{' '}</>
+                      )}
+                      {chapter.name}
+                    </span>
+                    <i aria-hidden='true' className={`fas fa-chevron-left shrink-0 text-gray-500 transition-transform ${expanded ? '-rotate-90' : ''}`} />
+                  </button>
                   <Collapse isOpen={expanded} onHeightChange={props.onHeightChange}>
                     {chapter.items.length ? chapter.items.map(post => (
                       <div key={post.id || post.href} className='ml-3 border-l border-gray-200 pl-3 dark:border-gray-700'>
-                        <BlogPostCard className='text-sm py-2' post={post} />
+                        <BlogPostCard className='text-base py-2' post={post} />
                       </div>
-                    )) : <p className='ml-6 px-2 py-2 text-xs text-gray-400'>暂无文章</p>}
+                    )) : null}
                   </Collapse>
                 </div>
               )
@@ -165,7 +141,7 @@ const NavPostList = props => {
                   {post.order || index + 1}.
                 </span>
                 <div className='min-w-0 flex-1'>
-                  <BlogPostCard className='text-sm py-2' post={post} />
+                  <BlogPostCard className='text-base py-2' post={post} />
                 </div>
               </div>
             ))}
