@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import CONFIG from '../config'
 import BlogPostCard from './BlogPostCard'
 import NavPostItem from './NavPostItem'
+import NotionIcon from '@/components/NotionIcon'
 import { buildCourseNavigation } from './courseNavigation.mjs'
 
 /**
@@ -106,29 +107,24 @@ const NavPostList = props => {
   if (coursePage) {
     return (
       <div id='posts-wrapper' className='w-full flex-grow space-y-0.5 pr-4 tracking-wider'>
+        <div className='mb-5 px-2 py-2 text-base'>{coursePage.title || coursePage.course}</div>
         {coursePosts.length > 0 ? (
           <>
             {chapters.map(chapter => {
               const expanded = expandedChapters.includes(chapter.name)
               return (
                 <div key={chapter.name}>
-                  <div className='flex min-h-10 items-center rounded-md hover:bg-gray-50 dark:hover:bg-gray-900'>
-                    {chapter.page ? (
-                      <div className='min-w-0 flex-1'>
-                        <BlogPostCard className='text-base py-2' post={chapter.page} />
-                      </div>
-                    ) : (
-                      <button type='button' onClick={() => toggleChapter(chapter.name)}
-                        aria-expanded={expanded} className='min-w-0 flex-1 px-2 py-2 text-left text-base'>
-                        {chapter.name}
-                      </button>
-                    )}
-                    <button type='button' onClick={() => toggleChapter(chapter.name)}
-                      aria-expanded={expanded} aria-label={`${expanded ? '收起' : '展开'}${chapter.name}`}
-                      className='min-h-10 min-w-10 shrink-0 rounded-md px-2 py-2 text-gray-500 hover:text-gray-900 dark:hover:text-gray-200'>
-                      <i aria-hidden='true' className={`fas fa-chevron-left transition-transform ${expanded ? '-rotate-90' : ''}`} />
-                    </button>
-                  </div>
+                  <button type='button' onClick={() => toggleChapter(chapter.name)}
+                    aria-expanded={expanded} aria-label={`${expanded ? '收起' : '展开'}${chapter.name}`}
+                    className='flex min-h-10 w-full items-center rounded-md px-2 py-2 text-left text-base hover:bg-gray-50 dark:hover:bg-gray-900 dark:hover:text-gray-200'>
+                    <span className='min-w-0 flex-1'>
+                      {siteConfig('POST_TITLE_ICON') && chapter.page?.pageIcon && (
+                        <><NotionIcon icon={chapter.page.pageIcon} />{' '}</>
+                      )}
+                      {chapter.name}
+                    </span>
+                    <i aria-hidden='true' className={`fas fa-chevron-left shrink-0 text-gray-500 transition-transform ${expanded ? '-rotate-90' : ''}`} />
+                  </button>
                   <Collapse isOpen={expanded} onHeightChange={props.onHeightChange}>
                     {chapter.items.length ? chapter.items.map(post => (
                       <div key={post.id || post.href} className='ml-3 border-l border-gray-200 pl-3 dark:border-gray-700'>
