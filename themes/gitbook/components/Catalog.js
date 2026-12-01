@@ -1,4 +1,3 @@
-import { isBrowser } from '@/lib/utils'
 import throttle from 'lodash.throttle'
 import { uuidToId } from 'notion-utils'
 import { useCallback, useEffect, useState } from 'react'
@@ -48,13 +47,21 @@ const Catalog = ({ post }) => {
         break
       }
       setActiveSection(currentSectionId)
-      const tocIds = post?.toc?.map(t => uuidToId(t.id)) || []
-      const index = tocIds.indexOf(currentSectionId) || 0
-      if (isBrowser && tocIds?.length > 0) {
-        for (const tocWrapper of document?.getElementsByClassName(
-          'toc-wrapper'
-        )) {
-          tocWrapper?.scrollTo({ top: 28 * index, behavior: 'smooth' })
+      // Keep the active heading visible without assuming a fixed row height:
+      // long headings can wrap onto multiple lines.
+      if (currentSectionId) {
+        for (const wrapper of document.getElementsByClassName('toc-wrapper')) {
+          const item = Array.from(wrapper.querySelectorAll('a')).find(
+            link => link.getAttribute('href') === `#${currentSectionId}`
+          )
+          if (!item) continue
+          const itemRect = item.getBoundingClientRect()
+          const wrapperRect = wrapper.getBoundingClientRect()
+          if (itemRect.top < wrapperRect.top) {
+            wrapper.scrollTop -= wrapperRect.top - itemRect.top
+          } else if (itemRect.bottom > wrapperRect.bottom) {
+            wrapper.scrollTop += itemRect.bottom - wrapperRect.bottom
+          }
         }
       }
     }, throttleMs)
@@ -73,7 +80,7 @@ const Catalog = ({ post }) => {
 
       <div
         id='toc-wrapper'
-        className='toc-wrapper overflow-y-auto my-2 max-h-80 overscroll-none scroll-hidden'>
+        className='toc-wrapper overflow-y-auto my-2 max-h-[60vh] 2xl:max-h-[calc(100vh-15rem)] overscroll-none'>
         <nav className='h-full text-gray-700 dark:text-gray-300'>
           {toc?.map(tocItem => {
             const id = uuidToId(tocItem.id)
@@ -82,14 +89,15 @@ const Catalog = ({ post }) => {
                 key={id}
                 href={`#${id}`}
                 //  notion-table-of-contents-item
+                style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}
                 className={`${activeSection === id ? 'border-green-500 text-green-600 dark:border-green-500 dark:text-green-400 font-bold' : 'border-gray-300 dark:border-gray-700'} border-l pl-4 block hover:text-green-500 dark:hover:text-green-400 duration-300 transform font-light
               notion-table-of-contents-item-indent-level-${tocItem.indentLevel} catalog-item `}>
                 <span
                   style={{
-                    display: 'inline-block',
+                    display: 'block',
                     marginLeft: tocItem.indentLevel * 16
                   }}
-                  className={`truncate`}>
+                  className='min-w-0'>
                   {tocItem.text}
                 </span>
               </a>
