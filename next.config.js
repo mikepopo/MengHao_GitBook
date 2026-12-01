@@ -14,6 +14,8 @@ const LEGACY_COURSE_SLUG_MAP = {
   'hw-linux-serial-usb-driver-debug': 'robotics/linux-serial',
   'robot-dof-vs-six-axis': 'robotics/degrees-of-freedom',
   'dev-python-conda-environment': 'python/environment',
+  'dev-git-daily-workflow': 'python/git-workflow',
+  'dev-notionnext-content-pipeline': 'python/notionnext-content-pipeline',
   'project-registration-with-or-without-initial-pose': 'point-cloud/registration-experiment-settings',
   'dl-neural-network-forward-pass': 'deep-learning/neural-network',
   'project-tof-multiview-cattle-registration': 'point-cloud/tof-cattle-registration',
