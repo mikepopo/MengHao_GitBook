@@ -195,7 +195,7 @@ const LayoutBase = props => {
           </div>
 
           {/*  右侧 */}
-          {fullWidth ? null : (
+          {fullWidth || isCourseHome ? null : (
             <div
               className={
                 'w-72 hidden 2xl:block dark:border-transparent flex-shrink-0 relative z-10 '

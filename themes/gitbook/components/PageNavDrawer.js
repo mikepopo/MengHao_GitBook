@@ -44,7 +44,7 @@ const PageNavDrawer = props => {
           </div>
           {/* 所有文章列表 */}
           <div className='text-gray-600 dark:text-gray-400 h-96 overflow-y-scroll p-3'>
-            <NavPostList filteredNavPages={filteredNavPages} />
+            <NavPostList filteredNavPages={filteredNavPages} coursePages={props.coursePages} />
           </div>
         </div>
       </div>
