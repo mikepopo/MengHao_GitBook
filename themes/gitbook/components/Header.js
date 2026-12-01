@@ -9,9 +9,6 @@ import LogoBar from './LogoBar'
 import { MenuBarMobile } from './MenuBarMobile'
 import { MenuItemDrop } from './MenuItemDrop'
 import SearchInput from './SearchInput'
-import SmartLink from '@/components/SmartLink'
-import { useRouter } from 'next/router'
-import { resolveCourse } from './resolveCourse.mjs'
 
 /**
  * 页头：顶部导航栏 + 菜单
@@ -24,12 +21,6 @@ export default function Header(props) {
   const collapseRef = useRef(null)
 
   const { locale } = useGlobal()
-  const router = useRouter()
-  const coursePages = (props.coursePages || [])
-    .slice()
-    .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
-  const activeCourse = resolveCourse(coursePages, router.asPath, props.post, props.allNavPages)
-  const activeCourseSlug = activeCourse?.slug
 
   const defaultLinks = [
     {
@@ -122,26 +113,6 @@ export default function Header(props) {
           </div>
         </div>
       </div>
-
-      {activeCourse && (
-        <div className='w-full border-b border-gray-200 bg-white dark:border-black dark:bg-hexo-black-gray'>
-          <div className='mx-auto flex h-11 max-w-screen-4xl items-center gap-2 overflow-x-auto px-5'>
-            {coursePages.map(course => (
-              <SmartLink
-                key={course.slug}
-                href={course.href || '/' + course.slug}
-                className={
-                  'shrink-0 rounded-full px-4 py-1.5 text-sm transition-colors ' +
-                  (course.slug === activeCourseSlug
-                    ? 'bg-gray-100 font-medium text-gray-900 dark:bg-gray-800 dark:text-gray-100'
-                    : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-gray-100')
-                }>
-                {course.title}
-              </SmartLink>
-            ))}
-          </div>
-        </div>
-      )}
 
       {/* 移动端折叠菜单 */}
       <Collapse

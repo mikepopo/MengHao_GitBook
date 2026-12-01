@@ -37,7 +37,6 @@ import RevolverMaps from './components/RevolverMaps'
 import TagItemMini from './components/TagItemMini'
 import CONFIG from './config'
 import { Style } from './style'
-import { resolveCourse } from './components/resolveCourse.mjs'
 
 const AlgoliaSearchModal = dynamic(
   () => import('@/components/AlgoliaSearchModal'),
@@ -116,7 +115,6 @@ const LayoutBase = props => {
   const [filteredNavPages, setFilteredNavPages] = useState(allNavPages)
   const pathname = decodeURIComponent(router.asPath.split('?')[0]).replace(/\/+$/, '')
   const isCourseHome = !pathname || pathname === '/skill'
-  const isCourseSpace = !!resolveCourse(props.coursePages, pathname, post, allNavPages)
 
   const searchModal = useRef(null)
 
@@ -157,9 +155,9 @@ const LayoutBase = props => {
           {/* 左侧推拉抽屉 */}
           {fullWidth || isCourseHome ? null : (
             <div className={'hidden md:block relative z-10 '}>
-              <div className={'w-80 ' + (isCourseSpace ? 'pt-28' : 'pt-14') + ' pb-4 sticky top-0 h-screen flex justify-between flex-col'}>
+              <div className='w-80 pt-16 pb-4 sticky top-0 h-screen flex justify-between flex-col'>
                 {/* 导航 */}
-                <div className={'overflow-y-scroll scroll-hidden ' + (isCourseSpace ? 'pt-4' : 'pt-10') + ' pl-5'}>
+                <div className='overflow-y-scroll scroll-hidden pt-10 pl-5'>
                   {/* 嵌入 */}
                   {slotLeft}
 
@@ -175,7 +173,7 @@ const LayoutBase = props => {
           {/* 中间内容区域 */}
           <div
             id='center-wrapper'
-            className={'flex flex-col justify-between w-full relative z-10 ' + (isCourseSpace ? 'pt-28' : 'pt-14') + ' min-h-screen'}>
+            className='flex flex-col justify-between w-full relative z-10 pt-16 min-h-screen'>
             <div
               id='container-inner'
               className={`w-full ${fullWidth ? 'px-5' : isCourseHome ? 'max-w-6xl px-5 lg:px-8' : 'max-w-3xl px-3 lg:px-0'} justify-center mx-auto`}>
@@ -201,7 +199,7 @@ const LayoutBase = props => {
               className={
                 'w-72 hidden 2xl:block dark:border-transparent flex-shrink-0 relative z-10 '
               }>
-              <div className={'sticky top-0 ' + (isCourseSpace ? 'py-28' : 'py-14')}>
+              <div className='sticky top-0 py-16'>
                 <ArticleInfo post={props?.post ? props?.post : props.notice} />
 
                 <div>

@@ -14,6 +14,11 @@ const Style = () => {
         background-color: black;
       }
 
+      /* Keep heading anchors below the fixed 64px GitBook header. */
+      #theme-gitbook .notion-header-anchor {
+        top: -88px;
+      }
+
       .bottom-button-group {
         box-shadow: 0px -3px 10px 0px rgba(0, 0, 0, 0.1);
       }
