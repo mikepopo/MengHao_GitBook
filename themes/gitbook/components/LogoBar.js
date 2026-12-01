@@ -1,4 +1,3 @@
-import LazyImage from '@/components/LazyImage'
 import { siteConfig } from '@/lib/config'
 import SmartLink from '@/components/SmartLink'
 
@@ -14,13 +13,7 @@ export default function LogoBar(props) {
       <SmartLink
         href='/'
         className='flex text-lg font-bold md:text-2xl dark:text-gray-200 items-center'>
-        <LazyImage
-          src={siteInfo?.icon}
-          width={24}
-          height={24}
-          alt={siteConfig('AUTHOR')}
-          className='mr-2 hidden md:block '
-        />
+        <span aria-hidden='true' className='mr-2 hidden text-2xl leading-none md:inline-block'>🐍</span>
         {siteInfo?.title || siteConfig('TITLE')}
       </SmartLink>
     </div>
