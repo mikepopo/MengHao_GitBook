@@ -11,6 +11,7 @@ import { MenuItemDrop } from './MenuItemDrop'
 import SearchInput from './SearchInput'
 import SmartLink from '@/components/SmartLink'
 import { useRouter } from 'next/router'
+import { resolveCourse } from './resolveCourse.mjs'
 
 /**
  * 页头：顶部导航栏 + 菜单
@@ -27,8 +28,8 @@ export default function Header(props) {
   const coursePages = (props.coursePages || [])
     .slice()
     .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
-  const activeCourseSlug = decodeURIComponent(router.asPath.split('?')[0]).split('/').filter(Boolean)[0]
-  const activeCourse = coursePages.find(course => course.slug === activeCourseSlug)
+  const activeCourse = resolveCourse(coursePages, router.asPath, props.post, props.allNavPages)
+  const activeCourseSlug = activeCourse?.slug
 
   const defaultLinks = [
     {

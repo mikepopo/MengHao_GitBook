@@ -8,6 +8,7 @@ import BlogPostCard from './BlogPostCard'
 import NavPostItem from './NavPostItem'
 import NotionIcon from '@/components/NotionIcon'
 import { buildCourseNavigation } from './courseNavigation.mjs'
+import { resolveCourse } from './resolveCourse.mjs'
 
 /**
  * 博客列表滚动分页
@@ -22,14 +23,13 @@ const NavPostList = props => {
   const router = useRouter()
 
   const pathname = decodeURIComponent(router.asPath.split('?')[0]).replace(/\/+$/, '')
-  const currentCourseSlug = pathname.split('/').filter(Boolean)[0]
-  const coursePage = (props.coursePages || []).find(course => course.slug === currentCourseSlug)
+  const coursePage = resolveCourse(props.coursePages, pathname, props.post, filteredNavPages)
   const coursePosts = (filteredNavPages || [])
     .filter(post => post.course === coursePage?.course)
     .slice()
     .sort((a, b) => {
-      const orderA = Number(a.order) || 9999
-      const orderB = Number(b.order) || 9999
+      const orderA = a.order == null || a.order === '' ? Infinity : Number(a.order)
+      const orderB = b.order == null || b.order === '' ? Infinity : Number(b.order)
       return orderA - orderB || String(a.title).localeCompare(String(b.title), 'zh-CN')
     })
 

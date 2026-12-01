@@ -38,6 +38,7 @@ import RevolverMaps from './components/RevolverMaps'
 import TagItemMini from './components/TagItemMini'
 import CONFIG from './config'
 import { Style } from './style'
+import { resolveCourse } from './components/resolveCourse.mjs'
 
 const AlgoliaSearchModal = dynamic(
   () => import('@/components/AlgoliaSearchModal'),
@@ -115,9 +116,8 @@ const LayoutBase = props => {
   const [pageNavVisible, changePageNavVisible] = useState(false)
   const [filteredNavPages, setFilteredNavPages] = useState(allNavPages)
   const pathname = decodeURIComponent(router.asPath.split('?')[0]).replace(/\/+$/, '')
-  const currentCourseSlug = pathname.split('/').filter(Boolean)[0]
   const isCourseHome = !pathname
-  const isCourseSpace = (props.coursePages || []).some(course => course.slug === currentCourseSlug)
+  const isCourseSpace = !!resolveCourse(props.coursePages, pathname, post, allNavPages)
 
   const searchModal = useRef(null)
 
