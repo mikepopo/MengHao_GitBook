@@ -333,7 +333,11 @@ const nextConfig = {
         )
       }
 
-      return [
+      return {
+        // The personal landing page is served at the domain root; the original
+        // Notion-backed course index remains available at /skill.
+        beforeFiles: [{ source: '/', destination: '/personal-home.html' }],
+        afterFiles: [
         ...langsRewrites,
         // RSS fallback: when static file doesn't exist, route to API
         {
@@ -353,7 +357,9 @@ const nextConfig = {
           source: '/:path*.html',
           destination: '/:path*'
         }
-      ]
+        ],
+        fallback: []
+      }
     },
   headers: process.env.EXPORT
     ? undefined
