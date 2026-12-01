@@ -115,7 +115,7 @@ const LayoutBase = props => {
   const [pageNavVisible, changePageNavVisible] = useState(false)
   const [filteredNavPages, setFilteredNavPages] = useState(allNavPages)
   const pathname = decodeURIComponent(router.asPath.split('?')[0]).replace(/\/+$/, '')
-  const isCourseHome = !pathname
+  const isCourseHome = !pathname || pathname === '/skill'
   const isCourseSpace = !!resolveCourse(props.coursePages, pathname, post, allNavPages)
 
   const searchModal = useRef(null)
