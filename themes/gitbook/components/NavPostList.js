@@ -9,6 +9,7 @@ import NavPostItem from './NavPostItem'
 import NotionIcon from '@/components/NotionIcon'
 import { buildCourseNavigation } from './courseNavigation.mjs'
 import { resolveCourse } from './resolveCourse.mjs'
+import CourseHeading from './CourseHeading'
 
 /**
  * 博客列表滚动分页
@@ -107,7 +108,7 @@ const NavPostList = props => {
   if (coursePage) {
     return (
       <div id='posts-wrapper' className='w-full flex-grow space-y-0.5 pr-4 tracking-wider'>
-        <div className='mb-5 px-2 py-2 text-base'>{coursePage.title || coursePage.course}</div>
+        <CourseHeading coursePage={coursePage} />
         {coursePosts.length > 0 ? (
           <>
             {chapters.map(chapter => {
