@@ -7,7 +7,7 @@ export default function MenuIcon({ item }) {
   const pageIcon = typeof item?.pageIcon === 'string' ? item.pageIcon.trim() : ''
   const icon = configuredIcon || pageIcon
 
-  if (!icon) return null
+  if (!icon || /^notion:\/\//i.test(icon)) return null
 
   if (/^https?:\/\//i.test(icon)) {
     return (
