@@ -1,6 +1,7 @@
 import SmartLink from '@/components/SmartLink'
 import { useRouter } from 'next/router'
 import { useState } from 'react'
+import MenuIcon from './MenuIcon'
 
 export const MenuItemDrop = ({ link }) => {
   const [show, changeShow] = useState(false)
@@ -25,7 +26,7 @@ export const MenuItemDrop = ({ link }) => {
               : 'hover:text-green-600')
           }>
           <SmartLink href={link?.href} target={link?.target}>
-            {link?.icon && <i className={link?.icon} />} {link?.name}
+            <MenuIcon item={link} />{link?.name}
           </SmartLink>
         </div>
       )}
@@ -41,7 +42,7 @@ export const MenuItemDrop = ({ link }) => {
                 : 'hover:text-green-600')
             }>
             <div>
-              {link?.icon && <i className={link?.icon} />} {link?.name}
+              <MenuIcon item={link} />{link?.name}
               {hasSubMenu && (
                 <i
                   className={`ml-2 fas fa-chevron-down duration-500 transition-all ${show ? ' rotate-180' : ''}`}></i>
@@ -58,7 +59,7 @@ export const MenuItemDrop = ({ link }) => {
                   className='not:last-child:border-b-0 border-b text-gray-700 dark:text-gray-200  hover:bg-gray-50 dark:hover:bg-gray-900 tracking-widest transition-all duration-200  dark:border-gray-800 py-3 pr-6 pl-3'>
                   <SmartLink href={sLink.href} target={link?.target}>
                     <span className='text-xs'>
-                      {link?.icon && <i className={sLink?.icon}> &nbsp; </i>}
+                      <MenuIcon item={sLink} />
                       {sLink.title}
                     </span>
                   </SmartLink>

@@ -2,6 +2,7 @@ import Collapse from '@/components/Collapse'
 import SmartLink from '@/components/SmartLink'
 import { useRouter } from 'next/router'
 import { useState } from 'react'
+import MenuIcon from './MenuIcon'
 
 /**
  * 折叠菜单
@@ -47,7 +48,7 @@ export const MenuItemCollapse = props => {
             target={link?.target}
             className='py-2 w-full my-auto items-center justify-between flex  '>
             <div>
-              <div className={`${link.icon} text-center w-4 mr-4`} />
+              <MenuIcon item={link} />
               {link.name}
             </div>
           </SmartLink>
@@ -58,7 +59,7 @@ export const MenuItemCollapse = props => {
             onClick={hasSubMenu ? toggleOpenSubMenu : null}
             className='py-2 font-extralight flex justify-between cursor-pointer  dark:text-gray-200 no-underline tracking-widest'>
             <div>
-              <div className={`${link.icon} text-center w-4 mr-4`} />
+              <MenuIcon item={link} />
               {link.name}
             </div>
             <div className='inline-flex items-center '>
@@ -81,9 +82,7 @@ export const MenuItemCollapse = props => {
               font-extralight dark:bg-black text-left justify-start text-gray-600 bg-gray-50 dark:hover:bg-gray-900 tracking-widest transition-all duration-200'>
                 <SmartLink href={sLink.href} target={link?.target}>
                   <div>
-                    <div
-                      className={`${sLink.icon} text-center w-3 mr-3 text-xs`}
-                    />
+                    <MenuIcon item={sLink} />
                     {sLink.title}
                   </div>
                 </SmartLink>
