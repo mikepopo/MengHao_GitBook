@@ -26,6 +26,7 @@ import BlogArchiveItem from './components/BlogArchiveItem'
 import BottomMenuBar from './components/BottomMenuBar'
 import Catalog from './components/Catalog'
 import CatalogDrawerWrapper from './components/CatalogDrawerWrapper'
+import CourseCardIcon from './components/CourseCardIcon'
 import CategoryItem from './components/CategoryItem'
 import Footer from './components/Footer'
 import Header from './components/Header'
@@ -285,7 +286,7 @@ const LayoutIndex = props => {
                       'flex h-20 w-20 items-center justify-center rounded-2xl text-xl font-bold text-white ' +
                       (colorBySlug[course.slug] || 'bg-gray-700')
                     }>
-                    {course.icon || course.title.slice(0, 2)}
+                    <CourseCardIcon key={[course.slug, course.icon, course.pageIcon].join('|')} course={course} />
                   </div>
                   <div className='mt-4 text-lg font-medium text-gray-900 dark:text-gray-100'>
                     {course.title}
