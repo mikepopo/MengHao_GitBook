@@ -40,7 +40,7 @@ const NavPostList = props => {
   // 存放被展开的分组
   const [expandedGroups, setExpandedGroups] = useState([])
   const [expandedChapters, setExpandedChapters] = useState([])
-  const { chapters, ungrouped } = buildCourseNavigation(coursePosts)
+  const { chapters, entries } = buildCourseNavigation(coursePosts)
 
   useEffect(() => {
     if (!coursePage) return
@@ -111,7 +111,12 @@ const NavPostList = props => {
         <CourseHeading coursePage={coursePage} />
         {coursePosts.length > 0 ? (
           <>
-            {chapters.map(chapter => {
+            {entries.map(entry => {
+              if (entry.type === 'article') {
+                const post = entry.post
+                return <BlogPostCard key={post.id || post.href} className='text-base py-2' post={post} />
+              }
+              const chapter = entry.chapter
               const expanded = expandedChapters.includes(chapter.name)
               return (
                 <div key={chapter.name}>
@@ -136,16 +141,7 @@ const NavPostList = props => {
                 </div>
               )
             })}
-            {ungrouped.map((post, index) => (
-              <div key={post.id || post.href} className='ml-1 flex items-start gap-1'>
-                <span className='w-5 shrink-0 pt-2 text-right text-xs text-gray-400'>
-                  {post.order || index + 1}.
-                </span>
-                <div className='min-w-0 flex-1'>
-                  <BlogPostCard className='text-base py-2' post={post} />
-                </div>
-              </div>
-            ))}
+
           </>
         ) : (
           <p className='px-2 py-3 text-sm text-gray-400'>课程内容正在整理中</p>

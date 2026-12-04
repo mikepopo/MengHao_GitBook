@@ -1,18 +1,32 @@
 // Build a course sidebar without moving or changing the underlying posts.
+// Only real chapter pages create groups; an article with no matching chapter
+// stays directly in the list, even if its old chapter field is still filled.
 export function buildCourseNavigation(posts = []) {
-  const chapters = new Map()
-  const ungrouped = []
+  const chaptersByName = new Map()
+  const chapterName = post => typeof post.chapter === 'string' ? post.chapter.trim() : ''
+
   for (const post of posts) {
-    const name = typeof post.chapter === 'string' ? post.chapter.trim() : ''
-    if (!name) {
-      ungrouped.push(post)
-      continue
+    const name = chapterName(post)
+    if (post.node_type === '章节' && name && !chaptersByName.has(name)) {
+      chaptersByName.set(name, { name, page: post, items: [] })
     }
-    if (!chapters.has(name)) chapters.set(name, { name, page: null, items: [] })
-    const chapter = chapters.get(name)
-    // Only one heading can own the chapter; preserve duplicates as links.
-    if (post.node_type === '章节' && !chapter.page) chapter.page = post
-    else chapter.items.push(post)
   }
-  return { chapters: [...chapters.values()], ungrouped }
+
+  const chapters = []
+  const ungrouped = []
+  const entries = []
+  for (const post of posts) {
+    const chapter = chaptersByName.get(chapterName(post))
+    if (chapter?.page === post) {
+      chapters.push(chapter)
+      entries.push({ type: 'chapter', chapter })
+    } else if (chapter) {
+      // Preserve duplicate chapter records as links rather than dropping them.
+      chapter.items.push(post)
+    } else {
+      ungrouped.push(post)
+      entries.push({ type: 'article', post })
+    }
+  }
+  return { chapters, ungrouped, entries }
 }
