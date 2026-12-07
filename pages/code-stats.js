@@ -1,5 +1,4 @@
 import Head from 'next/head'
-import Link from 'next/link'
 import { useMemo, useState } from 'react'
 
 const REVALIDATE_SECONDS = 3600
@@ -149,7 +148,10 @@ function FolderSection({ folder, totalCode, defaultOpen }) {
   )
 }
 
-export default function CodeStatsPage({ stats, error }) {
+export default function CodeStatsPage({
+  codeStats: stats,
+  codeStatsError: error
+}) {
   const languageNames = useMemo(() => {
     const map = {}
     stats?.languages?.forEach(lang => {
@@ -181,16 +183,9 @@ export default function CodeStatsPage({ stats, error }) {
           content='Code 仓库各语言、各文件夹的有效代码行数统计'
         />
       </Head>
-      <div className='min-h-screen bg-gray-50 dark:bg-gray-900'>
-        <main className='mx-auto max-w-5xl px-4 py-8 sm:py-12'>
-          <Link
-            href='/'
-            className='text-sm text-gray-500 hover:text-blue-600 dark:text-gray-400'
-          >
-            <i className='fas fa-arrow-left mr-1' />
-            返回首页
-          </Link>
-          <header className='mt-4 mb-6'>
+      <div>
+        <main className='mx-auto w-full py-8'>
+          <header className='mb-6'>
             <h1 className='text-3xl font-bold text-gray-900 dark:text-gray-100'>
               代码统计
             </h1>
@@ -315,17 +310,35 @@ export default function CodeStatsPage({ stats, error }) {
   )
 }
 
-export async function getStaticProps() {
+export async function getStaticProps({ locale }) {
   const { fetchCodeStats } = await import('@/lib/codeStats/github')
+  const { fetchGlobalAllData } = await import('@/lib/db/SiteDataApi')
+
+  // 站点导航等公共数据（失败时页面仍可单独展示统计结果）
+  let siteProps = {}
   try {
-    const stats = await fetchCodeStats()
-    return { props: { stats, error: null }, revalidate: REVALIDATE_SECONDS }
+    siteProps = await fetchGlobalAllData({ from: 'code-stats', locale })
+    delete siteProps.allPages
+  } catch (error) {
+    console.error('[code-stats] site data', error)
+  }
+
+  try {
+    const codeStats = await fetchCodeStats()
+    return {
+      props: { ...siteProps, codeStats, codeStatsError: null },
+      revalidate: REVALIDATE_SECONDS
+    }
   } catch (error) {
     console.error('[code-stats]', error)
     // 构建时失败也要能完成部署；运行时重新生成失败则抛错，让 Next.js 保留上一次成功的页面
     if (process.env.NEXT_PHASE === 'phase-production-build') {
       return {
-        props: { stats: null, error: String(error.message || error) },
+        props: {
+          ...siteProps,
+          codeStats: null,
+          codeStatsError: String(error.message || error)
+        },
         revalidate: RETRY_SECONDS
       }
     }
