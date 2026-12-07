@@ -155,3 +155,12 @@ test('ignored paths', async () => {
   assert.equal(shouldIgnorePath('Python/app/main.py'), false)
   assert.equal(shouldIgnorePath('web/app.min.js'), true)
 })
+
+
+test('daily activity uses Beijing dates and leaves future days blank', async () => {
+  const { buildDailyActivity } = await import('../../lib/codeStats/github.js')
+  const weeks = buildDailyActivity(['2026-12-06T17:00:00Z', '2026-12-06T15:00:00Z'], new Date('2026-12-07T14:00:00Z'), 2)
+  assert.deepEqual(weeks[1][0], { date: '2026-12-07', commits: 1 })
+  assert.deepEqual(weeks[0][6], { date: '2026-12-06', commits: 1 })
+  assert.deepEqual(weeks[1][1], { date: '2026-12-08', commits: null })
+})

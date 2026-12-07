@@ -129,20 +129,20 @@ function ActivityChart({ weekly }) {
   const max = Math.max(1, ...weekly.map(w => w.commits))
   return (
     <div>
-      <div className='flex h-32 items-end gap-1.5'>
+      <div className='flex h-32 items-end gap-1.5' role='img' aria-label={`近12周每周提交次数：${weekly.map(w => `${w.label} ${w.commits}次`).join('，')}`}>
         {weekly.map(week => (
           <div
             key={week.label}
             className='group flex h-full flex-1 flex-col items-center justify-end'
           >
-            <span className='mb-1 text-[10px] text-gray-500 opacity-0 transition-opacity group-hover:opacity-100'>
+            <span className='mb-1 text-[11px] text-gray-500 dark:text-gray-400'>
               {week.commits}
             </span>
             <div
               title={`${week.label} 当周：${week.commits} 次提交`}
               className='w-full rounded-t-md'
               style={{
-                height: `${Math.max(week.commits ? 8 : 3, percent(week.commits, max))}%`,
+                height: `${Math.max(week.commits ? 8 : 3, percent(week.commits, max) * 0.8)}%`,
                 backgroundColor: week.commits
                   ? '#16a34a'
                   : 'rgba(156,163,175,0.25)'
@@ -157,6 +157,35 @@ function ActivityChart({ weekly }) {
             {index % 3 === 0 || index === weekly.length - 1 ? week.label : ''}
           </span>
         ))}
+      </div>
+    </div>
+  )
+}
+
+function DailyActivity({ weeks }) {
+  const cells = weeks.flat()
+  const describe = cells.filter(day => day.commits !== null).map(day => `${day.date}：${day.commits} 次`).join('；')
+  return (
+    <div>
+      <p className='mb-4 text-sm text-gray-500 dark:text-gray-400'>最近 12 个自然周，每格代表一天；未来日期留空。</p>
+      <p className='sr-only'>{describe}</p>
+      <div className='flex gap-2' aria-hidden='true'>
+        <div className='flex flex-col justify-around text-xs text-gray-500'><span>一</span><span>三</span><span>五</span></div>
+        <div className='flex flex-1 gap-1 sm:gap-2'>
+          {weeks.map((week, index) => (
+            <div key={week[0].date} className='flex min-w-0 flex-1 flex-col gap-1 sm:gap-2'>
+              {week.map(day => (
+                <div key={day.date} title={`${day.date}：${day.commits === null ? '未来日期' : `${day.commits} 次提交`}`}
+                  className={`aspect-square w-full rounded-sm ${day.commits === null ? 'border border-dashed border-gray-300 dark:border-gray-600' : day.commits === 0 ? 'bg-gray-100 dark:bg-gray-700' : ''}`}
+                  style={day.commits > 0 ? {backgroundColor: day.commits === 1 ? '#86efac' : day.commits <= 3 ? '#22c55e' : '#15803d'} : undefined} />
+              ))}
+              <span className='truncate text-[10px] text-gray-400'>{index % 3 === 0 ? `${Number(week[0].date.slice(5, 7))}/${Number(week[0].date.slice(8, 10))}` : ' '}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className='mt-3 flex items-center justify-end gap-1 text-xs text-gray-500 dark:text-gray-400'>
+        <span className='mr-1'>提交较少</span><span className='h-3 w-3 rounded-sm bg-gray-100 dark:bg-gray-700' /><span className='h-3 w-3 rounded-sm' style={{backgroundColor:'#86efac'}} /><span className='h-3 w-3 rounded-sm' style={{backgroundColor:'#22c55e'}} /><span className='h-3 w-3 rounded-sm' style={{backgroundColor:'#15803d'}} /><span className='ml-1'>较多</span>
       </div>
     </div>
   )
@@ -183,6 +212,9 @@ export default function CodeStats() {
     return () => { active = false; clearInterval(timer) }
   }, [])
   const totals = stats?.totals
+  const weekly = stats?.commits.weekly || []
+  const activeWeeks = weekly.filter(week => week.commits > 0).length
+  const recentFourWeeks = weekly.slice(-4).reduce((sum, week) => sum + week.commits, 0)
   const commitTotal = stats
     ? `${fmt(stats.commits.total)}${stats.commits.totalIsExact ? '' : '+'}`
     : '0'
@@ -245,6 +277,7 @@ export default function CodeStats() {
 
         {stats && (
           <>
+            {error && <p className='mt-3 text-sm text-amber-700 dark:text-amber-300'>更新暂时失败，显示本次打开页面以来的上次成功结果。</p>}
             {stats.warnings.map(warning => (
               <div
                 key={warning}
@@ -254,7 +287,7 @@ export default function CodeStats() {
               </div>
             ))}
 
-            <div className='mt-4 grid grid-cols-2 gap-3'>
+            <div className='mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4'>
               <MiniStat
                 icon='fas fa-layer-group'
                 label='编程语言'
@@ -270,7 +303,24 @@ export default function CodeStats() {
                     : ''
                 }
               />
+              <MiniStat
+                icon='fas fa-calendar-week'
+                label='近 4 个自然周提交'
+                value={`${fmt(recentFourWeeks)} 次`}
+                hint='包含本周'
+              />
+              <MiniStat
+                icon='fas fa-bolt'
+                label='近 12 周活跃周数'
+                value={`${fmt(activeWeeks)} / 12`}
+                hint='有提交的周数'
+              />
             </div>
+            {!stats.commits.totalIsExact && (
+              <p className='mt-3 text-xs text-gray-500 dark:text-gray-400'>
+                提交记录限取最近 300 次，累计提交和近 12 周活跃情况可能不完整。
+              </p>
+            )}
 
             <Card title='语言分布' icon='fas fa-chart-pie' className='mt-4'>
               {stats.languages.length === 0 ? (
@@ -309,6 +359,24 @@ export default function CodeStats() {
                   </ul>
                 </div>
               )}
+            </Card>
+
+            {stats.languages.length > 0 && (
+              <section className='mt-4' aria-label='各语言有效代码'>
+                <div className='mb-3 text-sm font-semibold text-gray-700 dark:text-gray-200'>各语言有效代码</div>
+                <div className='grid gap-3 sm:grid-cols-2'>
+                  {stats.languages.map(lang => (
+                    <div key={lang.key} className='rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800' style={{borderTop: `4px solid ${lang.color}`}}>
+                      <div className='flex items-center gap-2'><Dot color={lang.color} /><span className='font-semibold text-gray-900 dark:text-gray-100'>{lang.name}</span><span className='ml-auto text-sm text-gray-500 dark:text-gray-400'>占比 {pct(lang.code, totals.code)}</span></div>
+                      <div className='mt-3 text-2xl font-bold text-gray-900 dark:text-gray-100'>{fmt(lang.code)} <span className='text-sm font-normal text-gray-500'>行有效代码</span></div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <Card title='每日提交热力图' icon='fas fa-calendar-days' className='mt-4'>
+              <DailyActivity weeks={stats.commits.daily} />
             </Card>
 
             <div className='mt-4 grid gap-4 sm:grid-cols-5'>

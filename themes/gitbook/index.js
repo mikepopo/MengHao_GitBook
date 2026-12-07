@@ -27,7 +27,6 @@ import BottomMenuBar from './components/BottomMenuBar'
 import Catalog from './components/Catalog'
 import CatalogDrawerWrapper from './components/CatalogDrawerWrapper'
 import CourseCardIcon from './components/CourseCardIcon'
-import CodeStats from './components/CodeStats'
 import CategoryItem from './components/CategoryItem'
 import Footer from './components/Footer'
 import Header from './components/Header'
@@ -276,7 +275,7 @@ const LayoutIndex = props => {
           </p>
         </div>
 
-        {courses.length > 0 ? (
+        {courses.length > 0 || isSkillPage ? (
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
             {courses.map(course => (
               <SmartLink
@@ -300,6 +299,15 @@ const LayoutIndex = props => {
                 </div>
               </SmartLink>
             ))}
+            {isSkillPage && (
+              <SmartLink href='/code-stats' className='group block h-full'>
+                <div className='flex h-52 flex-col items-center justify-center rounded-2xl border border-gray-200 px-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg dark:border-gray-800 dark:hover:border-gray-600'>
+                  <div className='flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-700 text-3xl text-white' aria-hidden='true'>📊</div>
+                  <div className='mt-4 text-lg font-medium text-gray-900 dark:text-gray-100'>代码统计</div>
+                  <div className='mt-2 text-base text-gray-500 transition-colors group-hover:text-green-600 dark:text-gray-400'>查看统计 →</div>
+                </div>
+              </SmartLink>
+            )}
           </div>
         ) : (
           <div className='py-12 text-center text-gray-500'>
@@ -307,7 +315,6 @@ const LayoutIndex = props => {
           </div>
         )}
       </section>
-      {isSkillPage && <div className='mx-auto max-w-6xl'><CodeStats /></div>}
     </div>
   )
 }
