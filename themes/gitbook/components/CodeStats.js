@@ -162,36 +162,50 @@ function ActivityChart({ weekly }) {
   )
 }
 
-function DailyActivity({ weeks }) {
-  const cells = weeks.flat()
-  const describe = cells.filter(day => day.commits !== null).map(day => `${day.date}：${day.commits} 次`).join('；')
+function AnnualActivity({ annual }) {
+  const { year, weeks, complete, total, activeDays } = annual
+  const cells = weeks.flat().filter(Boolean)
+  const description = cells.filter(day => !day.future).map(day => `${day.date}：${day.commits === null ? '数据不完整' : `${day.commits} 次`}`).join('；')
+  const months = []
+  weeks.forEach((week, index) => week.forEach(day => {
+    if (day && day.date.endsWith('-01')) months.push({ column: index + 1, label: `${Number(day.date.slice(5, 7))}月` })
+  }))
+  const colors = ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39']
   return (
     <div>
-      <p className='mb-4 text-sm text-gray-500 dark:text-gray-400'>最近 12 个自然周，每格代表一天；未来日期留空。</p>
-      <p className='sr-only'>{describe}</p>
-      <div className='max-w-md' aria-hidden='true'>
-        <div className='flex gap-2'>
-          <div className='grid grid-rows-7 gap-1 text-xs text-gray-500 sm:gap-2'>
-            {['一', '', '三', '', '五', '', ''].map((label, i) => <span key={i} className='flex items-center'>{label}</span>)}
+      <div className='mb-3 flex flex-wrap items-baseline justify-between gap-2'>
+        <p className='text-sm text-gray-700 dark:text-gray-200'>{year} 年{complete ? '' : '至少 '}<strong>{fmt(total)}</strong> 次提交 · {complete ? '' : '至少 '}{fmt(activeDays)} 个活跃日</p>
+        <p className='text-xs text-gray-500 dark:text-gray-400'>Code 默认分支 · 北京时间</p>
+      </div>
+      {!complete && <p className='mb-3 text-xs text-amber-700 dark:text-amber-300'>只读取最近 1,000 次提交，较早记录可能缺失；空白格不代表没有提交。</p>}
+      <div className='overflow-x-auto pb-2' role='img' aria-label={`${year} 年 Code 仓库提交热力图。${complete ? '' : '数据不完整，'}${total} 次已记录提交，${activeDays} 个活跃日。`}>
+        <div className='w-max' aria-hidden='true'>
+          <div className='ml-7 mb-1 grid text-xs text-gray-500 dark:text-gray-400' style={{gridTemplateColumns: `repeat(${weeks.length}, 10px)`, columnGap: '3px'}}>
+            {months.map(month => <span key={month.label} className='whitespace-nowrap' style={{gridColumn: month.column}}>{month.label}</span>)}
           </div>
-          <div className='flex flex-1 gap-1 sm:gap-2'>
-            {weeks.map(week => (
-              <div key={week[0].date} className='flex min-w-0 flex-1 flex-col gap-1 sm:gap-2'>
-                {week.map(day => (
-                  <div key={day.date} title={`${day.date}：${day.commits === null ? '未来日期' : `${day.commits} 次提交`}`}
-                    className={`aspect-square w-full rounded-sm ${day.commits === null ? 'border border-dashed border-gray-300 dark:border-gray-600' : day.commits === 0 ? 'bg-gray-100 dark:bg-gray-700' : ''}`}
-                    style={day.commits > 0 ? {backgroundColor: day.commits === 1 ? '#86efac' : day.commits <= 3 ? '#22c55e' : '#15803d'} : undefined} />
-                ))}
-              </div>
-            ))}
+          <div className='flex gap-1'>
+            <div className='grid w-6 grid-rows-7 gap-[3px] text-[10px] leading-[10px] text-gray-500 dark:text-gray-400'>
+              {['', '一', '', '三', '', '五', ''].map((label, i) => <span key={i}>{label}</span>)}
+            </div>
+            <div className='flex gap-[3px]'>
+              {weeks.map((week, index) => (
+                <div key={index} className='grid grid-rows-7 gap-[3px]'>
+                  {week.map((day, dayIndex) => {
+                    const count = day?.commits
+                    const color = count === null || count === undefined ? undefined : colors[Math.min(count, 4)]
+                    const label = !day ? '' : day.future ? `${day.date}：未来日期` : count === null ? `${day.date}：数据不完整` : `${day.date}：${count} 次提交`
+                    return <div key={dayIndex} title={label} className={`h-[10px] w-[10px] rounded-sm ${day && count === null ? 'border border-dashed border-gray-300 dark:border-gray-600' : ''}`} style={color ? {backgroundColor: color} : undefined} />
+                  })}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className='ml-5 mt-2 flex justify-between text-xs text-gray-500 dark:text-gray-400'>
-          {[0, 3, 6, 9].map(i => <span key={i}>{Number(weeks[i][0].date.slice(5, 7))}/{Number(weeks[i][0].date.slice(8, 10))}</span>)}
         </div>
       </div>
-      <div className='mt-3 flex items-center justify-end gap-1 text-xs text-gray-500 dark:text-gray-400'>
-        <span className='mr-1'>提交较少</span><span className='h-3 w-3 rounded-sm bg-gray-100 dark:bg-gray-700' /><span className='h-3 w-3 rounded-sm' style={{backgroundColor:'#86efac'}} /><span className='h-3 w-3 rounded-sm' style={{backgroundColor:'#22c55e'}} /><span className='h-3 w-3 rounded-sm' style={{backgroundColor:'#15803d'}} /><span className='ml-1'>较多</span>
+      <p className='sr-only'>{description}</p>
+      <div className='mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400'>
+        <span>每格一天，横向滑动可查看全年</span>
+        <span className='flex items-center gap-1'>少 {colors.map((color, i) => <span key={color} className='h-[10px] w-[10px] rounded-sm' style={{backgroundColor:color}} title={`${i === 4 ? '4+' : i} 次提交`} />)} 多</span>
       </div>
     </div>
   )
@@ -324,7 +338,7 @@ export default function CodeStats() {
             </div>
             {!stats.commits.totalIsExact && (
               <p className='mt-3 text-xs text-gray-500 dark:text-gray-400'>
-                提交记录限取最近 300 次，累计提交和近 12 周活跃情况可能不完整。
+                提交记录限取最近 1,000 次，累计提交和近 12 周活跃情况可能不完整。
               </p>
             )}
 
@@ -381,8 +395,8 @@ export default function CodeStats() {
               </section>
             )}
 
-            <Card title='每日提交热力图' icon='fas fa-calendar-days' className='mt-4'>
-              <DailyActivity weeks={stats.commits.daily} />
+            <Card title={`${stats.commits.annual.year} 年提交热力图`} icon='fas fa-calendar-days' className='mt-4'>
+              <AnnualActivity annual={stats.commits.annual} />
             </Card>
 
             <div className='mt-4 grid gap-4 sm:grid-cols-5'>

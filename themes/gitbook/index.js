@@ -301,6 +301,7 @@ const LayoutIndex = props => {
                 </div>
               </SmartLink>
             ))}
+            {/* Keep this project after every dynamically sorted course. */}
             {isSkillPage && (
               <SmartLink href='/code-stats' className='group block h-full'>
                 <div className='flex h-52 flex-col items-center justify-center rounded-2xl border border-gray-200 px-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg dark:border-gray-800 dark:hover:border-gray-600'>

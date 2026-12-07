@@ -157,10 +157,21 @@ test('ignored paths', async () => {
 })
 
 
-test('daily activity uses Beijing dates and leaves future days blank', async () => {
-  const { buildDailyActivity } = await import('../../lib/codeStats/github.js')
-  const weeks = buildDailyActivity(['2026-12-06T17:00:00Z', '2026-12-06T15:00:00Z'], new Date('2026-12-07T14:00:00Z'), 2)
-  assert.deepEqual(weeks[1][0], { date: '2026-12-07', commits: 1 })
-  assert.deepEqual(weeks[0][6], { date: '2026-12-06', commits: 1 })
-  assert.deepEqual(weeks[1][1], { date: '2026-12-08', commits: null })
+test('annual activity aligns weeks, uses Beijing dates and leaves future dates empty', async () => {
+  const { buildAnnualActivity } = await import('../../lib/codeStats/github.js')
+  const annual = buildAnnualActivity(['2026-12-06T17:00:00Z', '2026-12-06T15:00:00Z', '2025-12-31T15:59:59Z'], new Date('2026-12-07T14:00:00Z'))
+  const days = annual.weeks.flat().filter(Boolean)
+  assert.equal(annual.year, 2026)
+  assert.equal(days.length, 365)
+  assert.equal(annual.weeks[0][0], null)
+  assert.deepEqual(days.find(x => x.date === '2026-12-07'), { date: '2026-12-07', commits: 1, future: false })
+  assert.deepEqual(days.find(x => x.date === '2026-12-06'), { date: '2026-12-06', commits: 1, future: false })
+  assert.deepEqual(days.find(x => x.date === '2026-12-08'), { date: '2026-12-08', commits: null, future: true })
+  assert.equal(annual.total, 2)
+  assert.equal(annual.activeDays, 2)
+  const leap = buildAnnualActivity([], new Date('2024-03-01T00:00:00Z'))
+  assert.equal(leap.weeks.flat().filter(Boolean).length, 366)
+  const partial = buildAnnualActivity(['2026-12-06T17:00:00Z'], new Date('2026-12-07T14:00:00Z'), false)
+  assert.equal(partial.weeks.flat().filter(Boolean).find(x => x.date === '2026-12-06').commits, null)
+  assert.equal(partial.total, 1)
 })
