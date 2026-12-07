@@ -9,7 +9,6 @@ import LogoBar from './LogoBar'
 import { MenuBarMobile } from './MenuBarMobile'
 import { MenuItemDrop } from './MenuItemDrop'
 import SearchInput from './SearchInput'
-import { withCodeStatsLink } from './codeStatsNav'
 
 /**
  * 页头：顶部导航栏 + 菜单
@@ -60,7 +59,6 @@ export default function Header(props) {
   if (siteConfig('CUSTOM_MENU')) {
     links = customMenu
   }
-  links = withCodeStatsLink(links)
 
   const enableClerk = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 

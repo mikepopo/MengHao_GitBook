@@ -27,6 +27,7 @@ import BottomMenuBar from './components/BottomMenuBar'
 import Catalog from './components/Catalog'
 import CatalogDrawerWrapper from './components/CatalogDrawerWrapper'
 import CourseCardIcon from './components/CourseCardIcon'
+import CodeStats from './components/CodeStats'
 import CategoryItem from './components/CategoryItem'
 import Footer from './components/Footer'
 import Header from './components/Header'
@@ -249,6 +250,8 @@ const LayoutBase = props => {
  * @returns
  */
 const LayoutIndex = props => {
+  const router = useRouter()
+  const isSkillPage = router.pathname === '/skill'
   const courses = (props.coursePages || [])
     .slice()
     .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
@@ -304,6 +307,7 @@ const LayoutIndex = props => {
           </div>
         )}
       </section>
+      {isSkillPage && <div className='mx-auto max-w-6xl'><CodeStats /></div>}
     </div>
   )
 }

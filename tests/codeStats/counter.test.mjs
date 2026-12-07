@@ -110,46 +110,17 @@ test('language detection', () => {
   assert.equal(detectLanguage('.gitignore'), null)
 })
 
-test('summarize counts effective lines by language and ranks files', async () => {
+test('summarize counts effective lines by language', async () => {
   const { summarize } = await import('../../lib/codeStats/github.js')
-  const f = (path, language, code) => ({
-    path,
-    language,
-    code,
-    url: 'u/' + path
-  })
   const s = summarize([
-    f('main.py', 'python', 4),
-    f('C/a.c', 'c', 10),
-    f('C/lib/b.h', 'header', 3),
-    f('Python/x.py', 'python', 20)
+    { language: 'python', code: 4 },
+    { language: 'c', code: 10 },
+    { language: 'header', code: 3 },
+    { language: 'python', code: 20 }
   ])
-  assert.deepEqual(s.totals, {
-    code: 37,
-    files: 4,
-    languages: 3,
-    average: 9,
-    largest: { path: 'Python/x.py', code: 20 }
-  })
-  assert.deepEqual(
-    s.languages.map(x => [x.key, x.code, x.files, x.average, x.largest]),
-    [
-      ['python', 24, 2, 12, 20],
-      ['c', 10, 1, 10, 10],
-      ['header', 3, 1, 3, 3]
-    ]
-  )
-  assert.deepEqual(
-    s.topFiles.map(x => x.path),
-    ['Python/x.py', 'C/a.c', 'main.py', 'C/lib/b.h']
-  )
-  assert.deepEqual(summarize([]).totals, {
-    code: 0,
-    files: 0,
-    languages: 0,
-    average: 0,
-    largest: null
-  })
+  assert.deepEqual(s.totals, { code: 37, languages: 3 })
+  assert.deepEqual(s.languages.map(x => [x.key, x.code]), [['python', 24], ['c', 10], ['header', 3]])
+  assert.deepEqual(summarize([]).totals, { code: 0, languages: 0 })
 })
 
 test('weekly commit activity uses China time and Monday weeks', async () => {

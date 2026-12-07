@@ -2,7 +2,6 @@ import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
 import CONFIG from '../config'
 import { MenuItemCollapse } from './MenuItemCollapse'
-import { withCodeStatsLink } from './codeStatsNav'
 
 export const MenuBarMobile = props => {
   const { customMenu, customNav } = props
@@ -36,7 +35,6 @@ export const MenuBarMobile = props => {
   if (siteConfig('CUSTOM_MENU')) {
     links = customMenu
   }
-  links = withCodeStatsLink(links)
 
   if (!links || links.length === 0) {
     return null
