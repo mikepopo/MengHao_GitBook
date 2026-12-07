@@ -116,6 +116,8 @@ const LayoutBase = props => {
   const [filteredNavPages, setFilteredNavPages] = useState(allNavPages)
   const pathname = decodeURIComponent(router.asPath.split('?')[0]).replace(/\/+$/, '')
   const isCourseHome = !pathname || pathname === '/skill'
+  const isCodeStatsPage = pathname === '/code-stats'
+  const hideArticleNavigation = isCourseHome || isCodeStatsPage
 
   const searchModal = useRef(null)
 
@@ -154,7 +156,7 @@ const LayoutBase = props => {
           id='wrapper'
           className={`${siteConfig('LAYOUT_SIDEBAR_REVERSE') ? 'flex-row-reverse' : ''} relative flex justify-between w-full gap-x-6 h-full mx-auto max-w-screen-4xl`}>
           {/* 左侧推拉抽屉 */}
-          {fullWidth || isCourseHome ? null : (
+          {fullWidth || hideArticleNavigation ? null : (
             <div className={'hidden md:block relative z-10 '}>
               <div className='w-80 pt-16 pb-4 sticky top-0 h-screen flex justify-between flex-col'>
                 {/* 导航 */}
@@ -189,13 +191,13 @@ const LayoutBase = props => {
             </div>
 
             {/* 底部 */}
-            {!isCourseHome && <div className='md:hidden'>
+            {!isCourseHome && <div className={isCodeStatsPage ? '' : 'md:hidden'}>
               <Footer {...props} />
             </div>}
           </div>
 
           {/*  右侧 */}
-          {fullWidth || isCourseHome ? null : (
+          {fullWidth || hideArticleNavigation ? null : (
             <div
               className={
                 'w-72 hidden 2xl:block dark:border-transparent flex-shrink-0 relative z-10 '
@@ -233,10 +235,10 @@ const LayoutBase = props => {
         <JumpToTopButton />
 
         {/* 移动端导航抽屉 */}
-        {!isCourseHome && <PageNavDrawer {...props} filteredNavPages={filteredNavPages} />}
+        {!hideArticleNavigation && <PageNavDrawer {...props} filteredNavPages={filteredNavPages} />}
 
         {/* 移动端底部导航栏 */}
-        {!isCourseHome && <BottomMenuBar {...props} />}
+        {!hideArticleNavigation && <BottomMenuBar {...props} />}
       </div>
     </ThemeGlobalGitbook.Provider>
   )
@@ -249,6 +251,8 @@ const LayoutBase = props => {
  * @returns
  */
 const LayoutIndex = props => {
+  const router = useRouter()
+  const isSkillPage = router.pathname === '/skill'
   const courses = (props.coursePages || [])
     .slice()
     .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
@@ -273,7 +277,7 @@ const LayoutIndex = props => {
           </p>
         </div>
 
-        {courses.length > 0 ? (
+        {courses.length > 0 || isSkillPage ? (
           <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
             {courses.map(course => (
               <SmartLink
@@ -297,6 +301,16 @@ const LayoutIndex = props => {
                 </div>
               </SmartLink>
             ))}
+            {/* Keep this project after every dynamically sorted course. */}
+            {isSkillPage && (
+              <SmartLink href='/code-stats' className='group block h-full'>
+                <div className='flex h-52 flex-col items-center justify-center rounded-2xl border border-gray-200 px-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg dark:border-gray-800 dark:hover:border-gray-600'>
+                  <div className='flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-700 text-3xl text-white' aria-hidden='true'>📊</div>
+                  <div className='mt-4 text-lg font-medium text-gray-900 dark:text-gray-100'>代码统计</div>
+                  <div className='mt-2 text-base text-gray-500 transition-colors group-hover:text-green-600 dark:text-gray-400'>查看统计 →</div>
+                </div>
+              </SmartLink>
+            )}
           </div>
         ) : (
           <div className='py-12 text-center text-gray-500'>

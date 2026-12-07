@@ -94,7 +94,7 @@ const getThemeExport = (mod, exportName) => {
   return null
 }
 
-const scheduleFixThemeDOM = (delay = 120) => {
+export const scheduleFixThemeDOM = (delay = 120) => {
   if (!isBrowser) return
   if (domFixTimer) {
     clearTimeout(domFixTimer)
