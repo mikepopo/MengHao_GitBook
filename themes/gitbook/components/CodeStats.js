@@ -169,19 +169,25 @@ function DailyActivity({ weeks }) {
     <div>
       <p className='mb-4 text-sm text-gray-500 dark:text-gray-400'>最近 12 个自然周，每格代表一天；未来日期留空。</p>
       <p className='sr-only'>{describe}</p>
-      <div className='flex gap-2' aria-hidden='true'>
-        <div className='flex flex-col justify-around text-xs text-gray-500'><span>一</span><span>三</span><span>五</span></div>
-        <div className='flex flex-1 gap-1 sm:gap-2'>
-          {weeks.map((week, index) => (
-            <div key={week[0].date} className='flex min-w-0 flex-1 flex-col gap-1 sm:gap-2'>
-              {week.map(day => (
-                <div key={day.date} title={`${day.date}：${day.commits === null ? '未来日期' : `${day.commits} 次提交`}`}
-                  className={`aspect-square w-full rounded-sm ${day.commits === null ? 'border border-dashed border-gray-300 dark:border-gray-600' : day.commits === 0 ? 'bg-gray-100 dark:bg-gray-700' : ''}`}
-                  style={day.commits > 0 ? {backgroundColor: day.commits === 1 ? '#86efac' : day.commits <= 3 ? '#22c55e' : '#15803d'} : undefined} />
-              ))}
-              <span className='truncate text-[10px] text-gray-400'>{index % 3 === 0 ? `${Number(week[0].date.slice(5, 7))}/${Number(week[0].date.slice(8, 10))}` : ' '}</span>
-            </div>
-          ))}
+      <div className='max-w-md' aria-hidden='true'>
+        <div className='flex gap-2'>
+          <div className='grid grid-rows-7 gap-1 text-xs text-gray-500 sm:gap-2'>
+            {['一', '', '三', '', '五', '', ''].map((label, i) => <span key={i} className='flex items-center'>{label}</span>)}
+          </div>
+          <div className='flex flex-1 gap-1 sm:gap-2'>
+            {weeks.map(week => (
+              <div key={week[0].date} className='flex min-w-0 flex-1 flex-col gap-1 sm:gap-2'>
+                {week.map(day => (
+                  <div key={day.date} title={`${day.date}：${day.commits === null ? '未来日期' : `${day.commits} 次提交`}`}
+                    className={`aspect-square w-full rounded-sm ${day.commits === null ? 'border border-dashed border-gray-300 dark:border-gray-600' : day.commits === 0 ? 'bg-gray-100 dark:bg-gray-700' : ''}`}
+                    style={day.commits > 0 ? {backgroundColor: day.commits === 1 ? '#86efac' : day.commits <= 3 ? '#22c55e' : '#15803d'} : undefined} />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className='ml-5 mt-2 flex justify-between text-xs text-gray-500 dark:text-gray-400'>
+          {[0, 3, 6, 9].map(i => <span key={i}>{Number(weeks[i][0].date.slice(5, 7))}/{Number(weeks[i][0].date.slice(8, 10))}</span>)}
         </div>
       </div>
       <div className='mt-3 flex items-center justify-end gap-1 text-xs text-gray-500 dark:text-gray-400'>

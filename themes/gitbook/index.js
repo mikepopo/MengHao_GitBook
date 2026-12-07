@@ -116,6 +116,8 @@ const LayoutBase = props => {
   const [filteredNavPages, setFilteredNavPages] = useState(allNavPages)
   const pathname = decodeURIComponent(router.asPath.split('?')[0]).replace(/\/+$/, '')
   const isCourseHome = !pathname || pathname === '/skill'
+  const isCodeStatsPage = pathname === '/code-stats'
+  const hideArticleNavigation = isCourseHome || isCodeStatsPage
 
   const searchModal = useRef(null)
 
@@ -154,7 +156,7 @@ const LayoutBase = props => {
           id='wrapper'
           className={`${siteConfig('LAYOUT_SIDEBAR_REVERSE') ? 'flex-row-reverse' : ''} relative flex justify-between w-full gap-x-6 h-full mx-auto max-w-screen-4xl`}>
           {/* 左侧推拉抽屉 */}
-          {fullWidth || isCourseHome ? null : (
+          {fullWidth || hideArticleNavigation ? null : (
             <div className={'hidden md:block relative z-10 '}>
               <div className='w-80 pt-16 pb-4 sticky top-0 h-screen flex justify-between flex-col'>
                 {/* 导航 */}
@@ -189,13 +191,13 @@ const LayoutBase = props => {
             </div>
 
             {/* 底部 */}
-            {!isCourseHome && <div className='md:hidden'>
+            {!isCourseHome && <div className={isCodeStatsPage ? '' : 'md:hidden'}>
               <Footer {...props} />
             </div>}
           </div>
 
           {/*  右侧 */}
-          {fullWidth || isCourseHome ? null : (
+          {fullWidth || hideArticleNavigation ? null : (
             <div
               className={
                 'w-72 hidden 2xl:block dark:border-transparent flex-shrink-0 relative z-10 '
@@ -233,10 +235,10 @@ const LayoutBase = props => {
         <JumpToTopButton />
 
         {/* 移动端导航抽屉 */}
-        {!isCourseHome && <PageNavDrawer {...props} filteredNavPages={filteredNavPages} />}
+        {!hideArticleNavigation && <PageNavDrawer {...props} filteredNavPages={filteredNavPages} />}
 
         {/* 移动端底部导航栏 */}
-        {!isCourseHome && <BottomMenuBar {...props} />}
+        {!hideArticleNavigation && <BottomMenuBar {...props} />}
       </div>
     </ThemeGlobalGitbook.Provider>
   )
