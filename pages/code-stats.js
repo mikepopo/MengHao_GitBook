@@ -1,4 +1,6 @@
+import { scheduleFixThemeDOM } from '@/themes/theme'
 import Head from 'next/head'
+import { useEffect } from 'react'
 
 // 每 10 分钟自动从 GitHub 重新统计
 const REVALIDATE_SECONDS = 600
@@ -176,6 +178,14 @@ export default function CodeStatsPage({
   const nameOf = key =>
     stats?.languages.find(lang => lang.key === key)?.name || key
   const totals = stats?.totals
+
+  // 主题布局是动态加载的，水合后可能残留一份服务端渲染的布局，与其他页面一样清理掉
+  useEffect(() => {
+    const timers = [0, 300, 1200, 3000].map(delay =>
+      setTimeout(() => scheduleFixThemeDOM(0), delay)
+    )
+    return () => timers.forEach(clearTimeout)
+  }, [])
   const topMax = stats?.topFiles?.[0]?.code || 0
   const commitTotal = stats
     ? `${fmt(stats.commits.total)}${stats.commits.totalIsExact ? '' : '+'}`
@@ -411,9 +421,11 @@ export default function CodeStatsPage({
                           >
                             {fileName(file.path)}
                           </a>
-                          <span className='hidden truncate text-xs text-gray-400 sm:inline'>
-                            {file.path}
-                          </span>
+                          {file.path.includes('/') && (
+                            <span className='hidden truncate text-xs text-gray-400 sm:inline'>
+                              {file.path.slice(0, file.path.lastIndexOf('/'))}
+                            </span>
+                          )}
                           <span className='ml-auto shrink-0 font-semibold text-gray-900 dark:text-gray-100'>
                             {fmt(file.code)} 行
                           </span>
