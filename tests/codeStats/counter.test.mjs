@@ -110,15 +110,13 @@ test('language detection', () => {
   assert.equal(detectLanguage('.gitignore'), null)
 })
 
-test('summarize groups by top-level folder and language', async () => {
+test('summarize counts effective lines by language and ranks files', async () => {
   const { summarize } = await import('../../lib/codeStats/github.js')
   const f = (path, language, code) => ({
     path,
     language,
     code,
-    total: code + 2,
-    comment: 1,
-    blank: 1
+    url: 'u/' + path
   })
   const s = summarize([
     f('main.py', 'python', 4),
@@ -126,23 +124,56 @@ test('summarize groups by top-level folder and language', async () => {
     f('C/lib/b.h', 'header', 3),
     f('Python/x.py', 'python', 20)
   ])
-  assert.equal(s.totals.code, 37)
-  assert.equal(s.totals.files, 4)
+  assert.deepEqual(s.totals, {
+    code: 37,
+    files: 4,
+    languages: 3,
+    average: 9,
+    largest: { path: 'Python/x.py', code: 20 }
+  })
   assert.deepEqual(
-    s.folders.map(x => [x.name, x.code, x.fileCount]),
+    s.languages.map(x => [x.key, x.code, x.files, x.average, x.largest]),
     [
-      ['Python', 20, 1],
-      ['C', 13, 2],
-      ['', 4, 1]
+      ['python', 24, 2, 12, 20],
+      ['c', 10, 1, 10, 10],
+      ['header', 3, 1, 3, 3]
     ]
   )
   assert.deepEqual(
-    s.languages.map(x => [x.key, x.code, x.files]),
+    s.topFiles.map(x => x.path),
+    ['Python/x.py', 'C/a.c', 'main.py', 'C/lib/b.h']
+  )
+  assert.deepEqual(summarize([]).totals, {
+    code: 0,
+    files: 0,
+    languages: 0,
+    average: 0,
+    largest: null
+  })
+})
+
+test('weekly commit activity uses China time and Monday weeks', async () => {
+  const { buildWeeklyActivity } = await import('../../lib/codeStats/github.js')
+  // 2026-12-07 是周一
+  const now = new Date('2026-12-07T14:00:00Z')
+  const weeks = buildWeeklyActivity(
     [
-      ['python', 24, 2],
-      ['c', 10, 1],
-      ['header', 3, 1]
-    ]
+      '2026-12-07T01:00:00Z', // 本周
+      '2026-12-06T17:00:00Z', // 北京时间 12-07 01:00，本周
+      '2026-12-06T15:00:00Z', // 北京时间 12-06 23:00，上周
+      '2026-12-02T12:01:41Z', // 上周
+      '2025-01-01T00:00:00Z', // 超出范围
+      'invalid'
+    ],
+    now,
+    12
+  )
+  assert.equal(weeks.length, 12)
+  assert.deepEqual(weeks.at(-1), { label: '12/7', commits: 2 })
+  assert.deepEqual(weeks.at(-2), { label: '11/30', commits: 2 })
+  assert.equal(
+    weeks.reduce((n, w) => n + w.commits, 0),
+    4
   )
 })
 
