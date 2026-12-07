@@ -193,8 +193,8 @@ function AnnualActivity({ annual }) {
                   {week.map((day, dayIndex) => {
                     const count = day?.commits
                     const color = count === null || count === undefined ? undefined : colors[Math.min(count, 4)]
-                    const label = !day ? '' : day.future ? `${day.date}：未来日期` : count === null ? `${day.date}：数据不完整` : `${day.date}：${count} 次提交`
-                    return <div key={dayIndex} title={label} className={`h-[10px] w-[10px] rounded-sm ${day && count === null ? 'border border-dashed border-gray-300 dark:border-gray-600' : ''}`} style={color ? {backgroundColor: color} : undefined} />
+                    const label = !day ? '不属于本年度' : day.future ? `${day.date}：未来日期` : count === null ? `${day.date}：数据不完整` : `${day.date}：${count} 次提交`
+                    return <div key={dayIndex} title={label} className={`h-[10px] w-[10px] rounded-sm ${!color ? 'bg-gray-100 dark:bg-gray-800' : ''}`} style={color ? {backgroundColor: color} : undefined} />
                   })}
                 </div>
               ))}
@@ -204,7 +204,7 @@ function AnnualActivity({ annual }) {
       </div>
       <p className='sr-only'>{description}</p>
       <div className='mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400'>
-        <span>每格一天，横向滑动可查看全年</span>
+        <span>每格一天，年外和未来日期不计入；可横向滑动</span>
         <span className='flex items-center gap-1'>少 {colors.map((color, i) => <span key={color} className='h-[10px] w-[10px] rounded-sm' style={{backgroundColor:color}} title={`${i === 4 ? '4+' : i} 次提交`} />)} 多</span>
       </div>
     </div>
