@@ -24,7 +24,7 @@ export default function BlogStats({ postCount, allNavPages, latestPosts }) {
   ]
 
   return (
-    <section aria-label='博客信息' className='px-3 py-3 text-left'>
+    <section aria-label='博客信息' className='pl-3 pr-14 py-3 text-left md:pr-3'>
       <dl className='space-y-2'>
         {items.map(item => (
           <div key={item.label} className='flex items-center justify-between gap-3 text-sm'>
