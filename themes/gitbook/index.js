@@ -257,14 +257,6 @@ const LayoutIndex = props => {
   const courses = (props.coursePages || [])
     .slice()
     .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))
-  const colorBySlug = {
-    python: 'bg-sky-700',
-    mysql: 'bg-cyan-700',
-    cpp: 'bg-blue-700',
-    'deep-learning': 'bg-orange-600',
-    'point-cloud': 'bg-emerald-600',
-    robotics: 'bg-violet-600'
-  }
 
   return (
     <div className='w-full py-10 md:py-14'>
@@ -286,11 +278,7 @@ const LayoutIndex = props => {
                 href={course.href || '/' + course.slug}
                 className='group block h-full'>
                 <div className='flex h-52 flex-col items-center justify-center rounded-2xl border border-gray-200 px-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg dark:border-gray-800 dark:hover:border-gray-600'>
-                  <div
-                    className={
-                      'flex h-20 w-20 items-center justify-center rounded-2xl text-xl font-bold text-white ' +
-                      (colorBySlug[course.slug] || 'bg-gray-700')
-                    }>
+                  <div className='flex h-20 w-20 items-center justify-center rounded-2xl bg-gray-700 text-xl font-bold text-white'>
                     <CourseCardIcon key={[course.slug, course.icon, course.pageIcon].join('|')} course={course} />
                   </div>
                   <div className='mt-4 text-lg font-medium text-gray-900 dark:text-gray-100'>
@@ -306,7 +294,7 @@ const LayoutIndex = props => {
             {isSkillPage && (
               <SmartLink href='/code-stats' className='group block h-full'>
                 <div className='flex h-52 flex-col items-center justify-center rounded-2xl border border-gray-200 px-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg dark:border-gray-800 dark:hover:border-gray-600'>
-                  <div className='flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-700 text-3xl text-white' aria-hidden='true'>📊</div>
+                  <div className='flex h-20 w-20 items-center justify-center rounded-2xl bg-gray-700 text-3xl text-white' aria-hidden='true'>📊</div>
                   <div className='mt-4 text-lg font-medium text-gray-900 dark:text-gray-100'>代码统计</div>
                   <div className='mt-2 text-base text-gray-500 transition-colors group-hover:text-green-600 dark:text-gray-400'>查看统计 →</div>
                 </div>
