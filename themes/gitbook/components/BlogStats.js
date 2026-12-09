@@ -30,7 +30,7 @@ export default function BlogStats({ postCount, allNavPages, latestPosts }) {
         {items.map(item => (
           <div key={item.label} className='flex items-center justify-between gap-3 text-sm'>
             <dt className='flex items-center text-gray-600 dark:text-gray-300'>
-              <i aria-hidden='true' className={`far ${item.icon} mr-2 w-4 text-center text-gray-500 dark:text-gray-400`} />
+              <i aria-hidden='true' className={`fas ${item.icon} mr-2 w-4 text-center text-gray-500 dark:text-gray-400`} />
               {item.label}
             </dt>
             <dd className='rounded bg-green-100 px-2 py-0.5 font-medium tabular-nums text-green-800 dark:bg-green-900 dark:text-green-100'>{item.value}</dd>
