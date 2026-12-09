@@ -24,8 +24,7 @@ export default function BlogStats({ postCount, allNavPages, latestPosts }) {
   ]
 
   return (
-    <section aria-label='博客信息' className='mx-3 mb-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 dark:border-gray-700 dark:bg-gray-900'>
-      <h2 className='mb-2 text-sm font-semibold text-gray-700 dark:text-gray-200'>博客信息</h2>
+    <section aria-label='博客信息' className='px-3 py-3 text-left'>
       <dl className='space-y-2'>
         {items.map(item => (
           <div key={item.label} className='flex items-center justify-between gap-3 text-sm'>
@@ -34,6 +33,20 @@ export default function BlogStats({ postCount, allNavPages, latestPosts }) {
               {item.label}
             </dt>
             <dd className='rounded bg-green-100 px-2 py-0.5 font-medium tabular-nums text-green-800 dark:bg-green-900 dark:text-green-100'>{item.value}</dd>
+          </div>
+        ))}
+        {[
+          { label: '浏览量', icon: 'fa-eye', key: 'site_pv' },
+          { label: '访问人数', icon: 'fa-users', key: 'site_uv' }
+        ].map(item => (
+          <div key={item.key} className='flex items-center justify-between gap-3 text-sm'>
+            <dt className='flex items-center text-gray-600 dark:text-gray-300'>
+              <i aria-hidden='true' className={`fas ${item.icon} mr-2 w-4 text-center text-gray-500 dark:text-gray-400`} />
+              {item.label}
+            </dt>
+            <dd className='rounded bg-green-100 px-2 py-0.5 font-medium tabular-nums text-green-800 dark:bg-green-900 dark:text-green-100'>
+              <span className={`busuanzi_value_${item.key}`}>—</span>
+            </dd>
           </div>
         ))}
       </dl>

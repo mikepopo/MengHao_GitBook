@@ -1,12 +1,13 @@
 import { BeiAnGongAn } from '@/components/BeiAnGongAn'
 import { siteConfig } from '@/lib/config'
 import SocialButton from './SocialButton'
+import BlogStats from './BlogStats'
 /**
  * 站点也叫
  * @param {*} param0
  * @returns
  */
-const Footer = ({ siteInfo }) => {
+const Footer = props => {
   const d = new Date()
   const currentYear = d.getFullYear()
   const since = siteConfig('SINCE')
@@ -16,6 +17,8 @@ const Footer = ({ siteInfo }) => {
   return (
     <footer className='z-20 border p-2 rounded-lg bg:white dark:border-black dark:bg-hexo-black-gray justify-center text-center w-full text-sm relative'>
       <SocialButton />
+
+      <BlogStats {...props} />
 
       <div className='flex justify-center'>
         <div>
@@ -41,14 +44,6 @@ const Footer = ({ siteInfo }) => {
         </>
       )}
 
-      <span className='hidden busuanzi_container_site_pv'>
-        <i className='fas fa-eye' />
-        <span className='px-1 busuanzi_value_site_pv'> </span>{' '}
-      </span>
-      <span className='pl-2 hidden busuanzi_container_site_uv'>
-        <i className='fas fa-users' />{' '}
-        <span className='px-1 busuanzi_value_site_uv'> </span>{' '}
-      </span>
       <div className='text-xs font-serif'>
         Powered By{' '}
         <a
