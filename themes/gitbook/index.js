@@ -29,6 +29,7 @@ import CatalogDrawerWrapper from './components/CatalogDrawerWrapper'
 import CourseCardIcon from './components/CourseCardIcon'
 import CategoryItem from './components/CategoryItem'
 import Footer from './components/Footer'
+import BlogStats from './components/BlogStats'
 import Header from './components/Header'
 import InfoCard from './components/InfoCard'
 import JumpToTopButton from './components/JumpToTopButton'
@@ -167,8 +168,11 @@ const LayoutBase = props => {
                   {/* 所有文章列表 */}
                   <NavPostList filteredNavPages={filteredNavPages} {...props} />
                 </div>
-                {/* 页脚 */}
-                <Footer {...props} />
+                {/* 博客信息和页脚 */}
+                <div className='shrink-0'>
+                  <BlogStats {...props} />
+                  <Footer {...props} />
+                </div>
               </div>
             </div>
           )}
