@@ -173,7 +173,7 @@ const LayoutBase = props => {
           )}
 
           {/* 保持代码统计主内容居中，平衡右侧信息栏 */}
-          {isCodeStatsPage && <div aria-hidden='true' className='hidden 2xl:block w-72 flex-shrink-0' />}
+          {isCodeStatsPage && <div aria-hidden='true' className='hidden xl:block w-72 flex-shrink-0' />}
 
           {/* 中间内容区域 */}
           <div
@@ -193,14 +193,14 @@ const LayoutBase = props => {
             </div>
 
             {/* 底部 */}
-            {!isCourseHome && <div className={`${showRightSidebar ? '2xl:hidden' : ''} w-full md:max-w-xs mx-auto md:ml-auto md:mr-4`}>
+            {!isCourseHome && <div className={`${showRightSidebar ? 'xl:hidden' : ''} w-full md:max-w-xs mx-auto md:ml-auto md:mr-4`}>
               <Footer {...props} />
             </div>}
           </div>
 
           {/*  右侧 */}
           {showRightSidebar && (
-            <div className='w-72 hidden 2xl:block dark:border-transparent flex-shrink-0 relative z-10'>
+            <div className='w-72 hidden xl:block dark:border-transparent flex-shrink-0 relative z-10'>
               <div className='sticky top-0 h-screen pt-16 pb-4 flex flex-col'>
                 <div className='min-h-0 flex-1 overflow-y-auto scroll-hidden'>
                   {!isCodeStatsPage && (
