@@ -118,6 +118,7 @@ const LayoutBase = props => {
   const isCourseHome = !pathname || pathname === '/skill'
   const isCodeStatsPage = pathname === '/code-stats'
   const hideArticleNavigation = isCourseHome || isCodeStatsPage
+  const showRightSidebar = !isCourseHome && (!fullWidth || isCodeStatsPage)
 
   const searchModal = useRef(null)
 
@@ -158,27 +159,26 @@ const LayoutBase = props => {
           {/* 左侧推拉抽屉 */}
           {fullWidth || hideArticleNavigation ? null : (
             <div className={'hidden md:block relative z-10 '}>
-              <div className='w-80 pt-16 pb-4 sticky top-0 h-screen flex justify-between flex-col'>
+              <div className='w-80 pt-16 pb-4 sticky top-0 h-screen flex flex-col'>
                 {/* 导航 */}
-                <div className='overflow-y-scroll scroll-hidden pt-10 pl-5'>
+                <div className='min-h-0 flex-1 overflow-y-auto scroll-hidden pt-10 pl-5'>
                   {/* 嵌入 */}
                   {slotLeft}
 
                   {/* 所有文章列表 */}
                   <NavPostList filteredNavPages={filteredNavPages} {...props} />
                 </div>
-                {/* 页脚 */}
-                <div className='shrink-0'>
-                  <Footer {...props} />
-                </div>
               </div>
             </div>
           )}
 
+          {/* 保持代码统计主内容居中，平衡右侧信息栏 */}
+          {isCodeStatsPage && <div aria-hidden='true' className='hidden 2xl:block w-72 flex-shrink-0' />}
+
           {/* 中间内容区域 */}
           <div
             id='center-wrapper'
-            className='flex flex-col justify-between w-full relative z-10 pt-16 min-h-screen'>
+            className='flex min-w-0 flex-col justify-between w-full relative z-10 pt-16 min-h-screen'>
             <div
               id='container-inner'
               className={`w-full ${fullWidth ? 'px-5' : isCourseHome ? 'max-w-6xl px-5 lg:px-8' : 'max-w-3xl px-3 lg:px-0'} justify-center mx-auto`}>
@@ -193,39 +193,38 @@ const LayoutBase = props => {
             </div>
 
             {/* 底部 */}
-            {!isCourseHome && <div className={isCodeStatsPage ? '' : 'md:hidden'}>
+            {!isCourseHome && <div className={`${showRightSidebar ? '2xl:hidden' : ''} w-full md:max-w-xs mx-auto md:ml-auto md:mr-4`}>
               <Footer {...props} />
             </div>}
           </div>
 
           {/*  右侧 */}
-          {fullWidth || hideArticleNavigation ? null : (
-            <div
-              className={
-                'w-72 hidden 2xl:block dark:border-transparent flex-shrink-0 relative z-10 '
-              }>
-              <div className='sticky top-0 py-16'>
-                <ArticleInfo post={props?.post ? props?.post : props.notice} />
-
-                <div>
-                  {/* 桌面端目录 */}
-                  <Catalog {...props} />
-                  {slotRight}
-                  {router.route === '/' && (
+          {showRightSidebar && (
+            <div className='w-72 hidden 2xl:block dark:border-transparent flex-shrink-0 relative z-10'>
+              <div className='sticky top-0 h-screen pt-16 pb-4 flex flex-col'>
+                <div className='min-h-0 flex-1 overflow-y-auto scroll-hidden'>
+                  {!isCodeStatsPage && (
                     <>
-                      <InfoCard {...props} />
-                      {siteConfig(
-                        'GITBOOK_WIDGET_REVOLVER_MAPS',
-                        null,
-                        CONFIG
-                      ) === 'true' && <RevolverMaps />}
+                      <ArticleInfo post={props?.post ? props?.post : props.notice} />
+                      <div>
+                        {/* 桌面端目录 */}
+                        <Catalog {...props} />
+                        {slotRight}
+                        {router.route === '/' && (
+                          <>
+                            <InfoCard {...props} />
+                            {siteConfig('GITBOOK_WIDGET_REVOLVER_MAPS', null, CONFIG) === 'true' && <RevolverMaps />}
+                          </>
+                        )}
+                        <Announcement {...props} />
+                      </div>
+                      <AdSlot type='in-article' />
                     </>
                   )}
-                  {/* gitbook主题首页只显示公告 */}
-                  <Announcement {...props} />
                 </div>
-
-                <AdSlot type='in-article' />
+                <div className='shrink-0 pr-3'>
+                  <Footer {...props} />
+                </div>
               </div>
             </div>
           )}
