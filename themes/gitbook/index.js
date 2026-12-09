@@ -168,7 +168,9 @@ const LayoutBase = props => {
                   <NavPostList filteredNavPages={filteredNavPages} {...props} />
                 </div>
                 {/* 页脚 */}
-                <Footer {...props} />
+                <div className='shrink-0'>
+                  <Footer {...props} />
+                </div>
               </div>
             </div>
           )}

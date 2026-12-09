@@ -1,6 +1,9 @@
 const CONFIG = {
   GITBOOK_COLOR_PRIMARY: '#16a34a',
 
+  // 建站日期（YYYY-MM-DD），可以通过环境变量或 Notion 配置覆盖。
+  GITBOOK_SITE_START_DATE: process.env.NEXT_PUBLIC_GITBOOK_SITE_START_DATE || '2026-12-01',
+
   GITBOOK_INDEX_PAGE: 'about', // 文档首页显示的文章，请确此路径包含在您的notion数据库中
 
   GITBOOK_AUTO_SORT: process.env.NEXT_PUBLIC_GITBOOK_AUTO_SORT || true, // 是否自动按分类名 归组排序文章；自动归组可能会打乱您Notion中的文章顺序
