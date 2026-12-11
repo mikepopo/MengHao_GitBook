@@ -4,7 +4,7 @@ import CONFIG from '../config'
 import { lastActivity, relativeActivity, runningDays } from './blogStats.mjs'
 
 // Site data is shared with the navigation and follows the site's existing refresh policy.
-export default function BlogStats({ postCount, allNavPages, latestPosts }) {
+export default function BlogStats({ blogArticleCount, allNavPages, latestPosts }) {
   const [now, setNow] = useState(null)
   const startDate = siteConfig('GITBOOK_SITE_START_DATE', '', CONFIG)
   const activity = lastActivity(allNavPages?.length ? allNavPages : latestPosts)
@@ -18,7 +18,7 @@ export default function BlogStats({ postCount, allNavPages, latestPosts }) {
   }, [])
 
   const items = [
-    { label: '文章数目', icon: 'fa-file-alt', value: Number.isFinite(postCount) ? `${postCount} 篇` : '—' },
+    { label: '文章数目', icon: 'fa-file-alt', value: Number.isFinite(blogArticleCount) ? `${blogArticleCount} 篇` : '—' },
     { label: '运行天数', icon: 'fa-calendar-alt', value: days === null ? '—' : `${days} 天` },
     { label: '最后活动', icon: 'fa-history', value: relativeActivity(activity, now) }
   ]
