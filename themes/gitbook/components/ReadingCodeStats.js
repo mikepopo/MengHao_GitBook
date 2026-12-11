@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useState } from 'react'
+import { scheduleFixThemeDOM } from '@/themes/theme'
 
 const REFRESH_MS = 10 * 60 * 1000
 const fmt = n => Number(n || 0).toLocaleString('zh-CN')
@@ -93,6 +94,11 @@ export default function ReadingCodeStats() {
     const timer = setInterval(load, REFRESH_MS)
     return () => clearInterval(timer)
   }, [load])
+  // Remove a stale server-rendered theme root after direct navigation/hydration.
+  useEffect(() => {
+    const timers = [0, 300, 1200, 3000].map(delay => setTimeout(() => scheduleFixThemeDOM(0), delay))
+    return () => timers.forEach(clearTimeout)
+  }, [])
   return <div className='w-full py-8'>
     <Link href='/code' className='text-sm text-gray-500 hover:text-green-600 dark:text-gray-400'>← 返回 Reading Code</Link>
     <div className='mt-6 rounded-2xl bg-gradient-to-r from-green-700 via-teal-600 to-sky-700 p-6 text-white md:p-8'>
