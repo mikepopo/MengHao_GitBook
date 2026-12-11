@@ -22,6 +22,60 @@ function Stat({ icon, label, value }) {
     <div className='mt-2 text-2xl font-bold text-gray-900 dark:text-gray-100'>{fmt(value)}</div>
   </div>
 }
+// Code-block creation date is not a reading event or a per-day edit history.
+function ReadingHeatmap({ byDay, updatedAt, undatedLines }) {
+  const today = new Date(new Date(updatedAt).getTime() + 8 * 3600 * 1000).toISOString().slice(0, 10)
+  const currentYear = Number(today.slice(0, 4))
+  const years = [...new Set([currentYear, ...Object.keys(byDay || {}).map(date => Number(date.slice(0, 4))).filter(y => y >= 1970 && y <= currentYear)])].sort((a, b) => b - a)
+  const [chosenYear, setChosenYear] = useState(null)
+  const year = years.includes(chosenYear) ? chosenYear : currentYear
+  const dayMs = 86400000
+  const start = Date.UTC(year, 0, 1), end = Date.UTC(year + 1, 0, 1)
+  const firstSunday = start - new Date(start).getUTCDay() * dayMs
+  const n = Math.ceil((end - firstSunday) / (7 * dayMs))
+  const weeks = Array.from({ length: n }, (_, col) => Array.from({ length: 7 }, (_, row) => {
+    const t = firstSunday + (col * 7 + row) * dayMs
+    if (t < start || t >= end) return null
+    const date = new Date(t).toISOString().slice(0, 10)
+    const future = date > today
+    return { date, future, lines: future ? 0 : Number(byDay?.[date] || 0) }
+  }))
+  const days = weeks.flat().filter(day => day && !day.future)
+  const total = days.reduce((sum, day) => sum + day.lines, 0)
+  const active = days.filter(day => day.lines > 0).length
+  const months = []
+  weeks.forEach((week, col) => week.forEach(day => {
+    if (day && day.date.endsWith('-01')) months.push({ col: col + 1, label: `${Number(day.date.slice(5, 7))}月` })
+  }))
+  const colors = ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39']
+  const level = n => n === 0 ? 0 : n < 10 ? 1 : n < 50 ? 2 : n < 100 ? 3 : 4
+  return <div>
+    <div className='mb-3 flex flex-wrap items-center justify-between gap-3'>
+      <p className='text-sm text-gray-700 dark:text-gray-200'>{year} 年 <strong>{fmt(total)}</strong> 行 · {fmt(active)} 个日期有有效代码</p>
+      <label className='text-sm text-gray-500 dark:text-gray-400'>年份 <select value={year} onChange={e => setChosenYear(Number(e.target.value))} className='ml-1 rounded-md border border-gray-300 bg-white px-2 py-1 text-gray-800 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100'>{years.map(y => <option key={y} value={y}>{y}</option>)}</select></label>
+    </div>
+    <div className='overflow-x-auto pb-2' role='img' aria-label={`${year}年代码块创建日期热力图，${fmt(total)}行当前有效代码，${fmt(active)}个日期有有效代码`}>
+      <div className='w-max' aria-hidden='true'>
+        <div className='mb-1 ml-7 grid text-xs text-gray-500 dark:text-gray-400' style={{gridTemplateColumns:`repeat(${n}, 10px)`,columnGap:'3px'}}>{months.map(month => <span key={month.label} className='whitespace-nowrap' style={{gridColumn:month.col}}>{month.label}</span>)}</div>
+        <div className='flex gap-1'>
+          <div className='grid w-6 grid-rows-7 gap-[3px] text-[10px] leading-[10px] text-gray-500 dark:text-gray-400'>{['','一','','三','','五',''].map((label, i) => <span key={i}>{label}</span>)}</div>
+          <div className='flex gap-[3px]'>{weeks.map((week, col) => <div key={col} className='grid grid-rows-7 gap-[3px]'>{week.map((day, row) => {
+            const color = !day || day.future ? undefined : colors[level(day.lines)]
+            const label = !day ? '不属于本年度' : day.future ? `${day.date}：未来日期` : `${day.date} 创建的代码块：当前 ${fmt(day.lines)} 行有效代码`
+            return <div key={row} title={label} className={`h-[10px] w-[10px] rounded-sm ${!color ? 'bg-gray-100 dark:bg-gray-800' : ''}`} style={color ? {backgroundColor:color} : undefined} />
+          })}</div>)}</div>
+        </div>
+      </div>
+    </div>
+    <p className='sr-only'>{days.filter(day => day.lines > 0).map(day => `${day.date}：${fmt(day.lines)}行`).join('；') || '本年度暂无有效代码'}</p>
+    <div className='mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 dark:text-gray-400'>
+      <span>每格一天 · 北京时间 · 可横向滑动</span>
+      <span className='flex items-center gap-1'>少 {colors.map((color, i) => <span key={color} className='h-[10px] w-[10px] rounded-sm' style={{backgroundColor:color}} title={['0 行','1–9 行','10–49 行','50–99 行','100 行以上'][i]} />)} 多</span>
+    </div>
+    <p className='mt-3 text-xs leading-5 text-gray-500 dark:text-gray-400'>按代码块创建日期归属其当前有效行数；代码后续修改会改变该日期的数值，并不表示实际阅读时间或当天新增行数。{undatedLines > 0 ? `另有 ${fmt(undatedLines)} 行缺少创建时间，未显示在热力图中。` : ''}</p>
+  </div>
+}
+
 export default function ReadingCodeStats() {
   const [stats, setStats] = useState(null)
   const [error, setError] = useState(false)
@@ -69,6 +123,9 @@ export default function ReadingCodeStats() {
               </div>
             })}
           </div> : <p className='text-sm leading-6 text-gray-500 dark:text-gray-400'>暂时没有可识别的代码块。在该栏目发布包含代码块的文章后，这里会自动显示。</p>}
+        </Card>
+        <Card title='阅读代码热力图' icon='fas fa-calendar-days'>
+          <ReadingHeatmap byDay={stats.byDay || {}} updatedAt={stats.updatedAt} undatedLines={stats.undatedLines || 0} />
         </Card>
         <Card title='最近更新的含代码文章' icon='fas fa-history'>
           {stats.recent.length ? <div className='divide-y divide-gray-100 dark:divide-gray-700'>
