@@ -2,6 +2,7 @@ import BLOG from '@/blog.config'
 import { siteConfig } from '@/lib/config'
 import { resolvePostProps } from '@/lib/db/SiteDataApi'
 import Slug from '..'
+import ReadingCodeStats from '@/themes/gitbook/components/ReadingCodeStats'
 import { getStaticPathsBase } from '@/lib/build/staticPaths'
 import { isExport } from '@/lib/utils/buildMode'
 import { checkSlugHasOneSlash } from '@/lib/utils/post'
@@ -15,6 +16,7 @@ const isStaticExport = process.env.EXPORT === 'true'
  * @returns
  */
 const PrefixSlug = props => {
+  if (props?.post?.slug === 'code/1' && !props.post.password) return <ReadingCodeStats />
   return <Slug {...props} />
 }
 
