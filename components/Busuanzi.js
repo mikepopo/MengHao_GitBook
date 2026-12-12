@@ -1,26 +1,29 @@
 import busuanzi from '@/lib/plugins/busuanzi'
 import { useRouter } from 'next/router'
 import { useGlobal } from '@/lib/global'
-// import { useRouter } from 'next/router'
 import { useEffect } from 'react'
 
-let path = ''
+// The component can remount during theme changes; do not recount the same view.
+let lastCountedPath = null
 
-export default function Busuanzi () {
+export default function Busuanzi() {
   const { theme } = useGlobal()
   const router = useRouter()
-  router.events.on('routeChangeComplete', (url, option) => {
-    if (url !== path) {
-      path = url
-      busuanzi.fetch()
-    }
-  })
 
-  // 更换主题时更新
   useEffect(() => {
-    if (theme) {
-      busuanzi.fetch()
+    const countPage = url => {
+      if (url !== lastCountedPath) {
+        lastCountedPath = url
+        busuanzi.fetch()
+      }
     }
+    router.events.on('routeChangeComplete', countPage)
+    countPage(router.asPath)
+    return () => router.events.off('routeChangeComplete', countPage)
+  }, [router.events])
+
+  useEffect(() => {
+    if (theme) busuanzi.replay()
   }, [theme])
   return null
 }

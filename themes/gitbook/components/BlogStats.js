@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react'
 import { siteConfig } from '@/lib/config'
 import CONFIG from '../config'
+import { useRouter } from 'next/router'
+import { blogInfoClient } from '@/lib/site/blogInfoClient.mjs'
+import busuanzi from '@/lib/plugins/busuanzi'
 import { lastActivity, relativeActivity, runningDays } from './blogStats.mjs'
 
 // Site data is shared with the navigation and follows the site's existing refresh policy.
 export default function BlogStats({ blogArticleCount, allNavPages, latestPosts }) {
   const [now, setNow] = useState(null)
+  const [liveInfo, setLiveInfo] = useState(null)
+  const router = useRouter()
   const startDate = siteConfig('GITBOOK_SITE_START_DATE', '', CONFIG)
-  const activity = lastActivity(allNavPages?.length ? allNavPages : latestPosts)
+  const activity = liveInfo ? liveInfo.lastActivity : lastActivity(allNavPages?.length ? allNavPages : latestPosts)
+  const articleCount = liveInfo ? liveInfo.articleCount : blogArticleCount
   const days = runningDays(startDate, now)
 
   useEffect(() => {
@@ -17,8 +23,26 @@ export default function BlogStats({ blogArticleCount, allNavPages, latestPosts }
     return () => clearInterval(timer)
   }, [])
 
+  useEffect(() => {
+    const unsubscribe = blogInfoClient.subscribe(setLiveInfo)
+    const current = blogInfoClient.getSnapshot()
+    if (current) setLiveInfo(current)
+    return unsubscribe
+  }, [])
+
+  useEffect(() => {
+    blogInfoClient.refresh()
+    // Refill newly mounted counters without recording an extra page view.
+    busuanzi.replay()
+  }, [router.asPath])
+
+  useEffect(() => {
+    const timer = setInterval(() => blogInfoClient.refresh(), 60 * 1000)
+    return () => clearInterval(timer)
+  }, [])
+
   const items = [
-    { label: '文章数目', icon: 'fa-file-alt', value: Number.isFinite(blogArticleCount) ? `${blogArticleCount} 篇` : '—' },
+    { label: '文章数目', icon: 'fa-file-alt', value: Number.isFinite(articleCount) ? `${articleCount} 篇` : '—' },
     { label: '运行天数', icon: 'fa-calendar-alt', value: days === null ? '—' : `${days} 天` },
     { label: '最后活动', icon: 'fa-history', value: relativeActivity(activity, now) }
   ]
