@@ -1,3 +1,4 @@
+import { withoutHomeMenu } from './homeNavigation.mjs'
 import Collapse from '@/components/Collapse'
 import DarkModeButton from '@/components/DarkModeButton'
 import { siteConfig } from '@/lib/config'
@@ -59,6 +60,8 @@ export default function Header(props) {
   if (siteConfig('CUSTOM_MENU')) {
     links = customMenu
   }
+
+  links = withoutHomeMenu(links)
 
   const enableClerk = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 
