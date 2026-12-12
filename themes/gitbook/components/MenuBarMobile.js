@@ -1,3 +1,4 @@
+import { withoutHomeMenu } from './homeNavigation.mjs'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
 import CONFIG from '../config'
@@ -35,6 +36,8 @@ export const MenuBarMobile = props => {
   if (siteConfig('CUSTOM_MENU')) {
     links = customMenu
   }
+
+  links = withoutHomeMenu(links)
 
   if (!links || links.length === 0) {
     return null
