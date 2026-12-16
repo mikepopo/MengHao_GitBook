@@ -202,13 +202,13 @@ const LayoutBase = props => {
           {showRightSidebar && (
             <div className='w-72 hidden xl:block dark:border-transparent flex-shrink-0 relative z-10'>
               <div className='sticky top-0 h-screen pt-16 pb-4 flex flex-col'>
-                <div className='min-h-0 flex-1 overflow-y-auto scroll-hidden'>
+                <div className='min-h-0 flex-1 overflow-y-auto scroll-hidden pb-2' data-catalog-scroll-container>
                   {!isCodeStatsPage && (
                     <>
                       <ArticleInfo post={props?.post ? props?.post : props.notice} />
                       <div>
                         {/* 桌面端目录 */}
-                        <Catalog {...props} />
+                        <Catalog {...props} scrollInParent />
                         {slotRight}
                         {router.route === '/' && (
                           <>
