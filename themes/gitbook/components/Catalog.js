@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from 'react'
  * @returns {JSX.Element}
  * @constructor
  */
-const Catalog = ({ post }) => {
+const Catalog = ({ post, scrollInParent = false }) => {
   const toc = post?.toc
   // 同步选中目录事件
   const [activeSection, setActiveSection] = useState(null)
@@ -55,12 +55,15 @@ const Catalog = ({ post }) => {
             link => link.getAttribute('href') === `#${currentSectionId}`
           )
           if (!item) continue
+          const scroller = scrollInParent
+            ? wrapper.closest('[data-catalog-scroll-container]') || wrapper
+            : wrapper
           const itemRect = item.getBoundingClientRect()
-          const wrapperRect = wrapper.getBoundingClientRect()
-          if (itemRect.top < wrapperRect.top) {
-            wrapper.scrollTop -= wrapperRect.top - itemRect.top
-          } else if (itemRect.bottom > wrapperRect.bottom) {
-            wrapper.scrollTop += itemRect.bottom - wrapperRect.bottom
+          const scrollRect = scroller.getBoundingClientRect()
+          if (itemRect.top < scrollRect.top) {
+            scroller.scrollTop -= scrollRect.top - itemRect.top
+          } else if (itemRect.bottom > scrollRect.bottom) {
+            scroller.scrollTop += itemRect.bottom - scrollRect.bottom
           }
         }
       }
@@ -80,7 +83,7 @@ const Catalog = ({ post }) => {
 
       <div
         id='toc-wrapper'
-        className='toc-wrapper overflow-y-auto my-2 max-h-[60vh] 2xl:max-h-[calc(100vh-15rem)] overscroll-none'>
+        className={`toc-wrapper my-2 ${scrollInParent ? '' : 'overflow-y-auto max-h-[60vh] 2xl:max-h-[calc(100vh-15rem)] overscroll-none'}`}>
         <nav className='h-full text-gray-700 dark:text-gray-300'>
           {toc?.map(tocItem => {
             const id = uuidToId(tocItem.id)
