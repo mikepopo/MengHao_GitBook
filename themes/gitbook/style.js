@@ -48,7 +48,7 @@ const Style = () => {
         #theme-gitbook .gitbook-header-inner {
           grid-template-areas: 'logo actions' 'nav nav';
           grid-template-columns: minmax(0, 1fr) auto;
-          padding-bottom: 6px;
+          padding-block: 6px;
         }
       }
       @media (max-width: 1200px) {
@@ -62,6 +62,11 @@ const Style = () => {
         #theme-gitbook .gitbook-header-search input { padding-left: 32px; font-size: 14px; }
         #theme-gitbook .gitbook-header-search > div:first-child { margin-left: 10px; }
         #theme-gitbook .gitbook-search-shortcut { display: none; }
+      }
+
+      @media (max-width: 360px) {
+        #theme-gitbook .gitbook-header-logo a { font-size: 14px; }
+        #theme-gitbook .gitbook-header-search { width: 90px; }
       }
 
       /* Article reading rhythm, scoped to GitBook; keep the rest of the site unchanged. */

@@ -22,3 +22,15 @@ test('renders a direct category as a link', () => {
   render(<MenuItemDrop link={{ name: '具身智能', show: true, href: '/robot' }} />)
   expect(screen.getByRole('link', { name: '具身智能' })).toHaveAttribute('href', '/robot')
 })
+
+test('a click after hover keeps the submenu open', () => {
+  window.matchMedia = jest.fn().mockReturnValue({ matches: true })
+  render(<MenuItemDrop link={{ name: '人工智能', show: true, subMenus: [{ title: '深度学习', href: '/dl' }] }} />)
+  const button = screen.getByRole('button', { name: '人工智能' })
+  fireEvent.mouseEnter(button.closest('li'))
+  expect(button).toHaveAttribute('aria-expanded', 'true')
+  fireEvent.click(button)
+  expect(button).toHaveAttribute('aria-expanded', 'true')
+  fireEvent.click(button)
+  expect(button).toHaveAttribute('aria-expanded', 'false')
+})
