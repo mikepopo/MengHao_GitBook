@@ -30,7 +30,7 @@ const Catalog = ({ post, scrollInParent = false }) => {
       let currentSectionId = null
       for (let i = 0; i < sections.length; ++i) {
         const section = sections[i]
-        if (!section || !(section instanceof Element)) continue
+        if (!section || !(section instanceof Element) || !section.getClientRects().length) continue
         if (!currentSectionId) {
           currentSectionId = section.getAttribute('data-id')
         }
@@ -91,9 +91,23 @@ const Catalog = ({ post, scrollInParent = false }) => {
               <a
                 key={id}
                 href={`#${id}`}
+                onClick={event => {
+                  // Reveal a heading nested inside one or more closed toggles
+                  // before the browser follows its normal hash link.
+                  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                  let parent = document.getElementById(id)?.parentElement
+                  while (parent) {
+                    if (parent.tagName === 'DETAILS') {
+                      // A toggle's own summary is visible without opening it.
+                      const summary = Array.from(parent.children).find(child => child.tagName === 'SUMMARY')
+                      if (!summary?.contains(document.getElementById(id))) parent.open = true
+                    }
+                    parent = parent.parentElement
+                  }
+                }}
                 //  notion-table-of-contents-item
                 style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}
-                className={`${activeSection === id ? 'border-green-500 text-green-600 dark:border-green-500 dark:text-green-400 font-bold' : 'border-gray-300 dark:border-gray-700'} border-l pl-4 block hover:text-green-500 dark:hover:text-green-400 duration-300 transform font-light
+                className={`${activeSection === id ? 'border-green-500 text-green-600 dark:border-green-500 dark:text-green-400 font-bold' : 'border-gray-300 dark:border-gray-700'} border-l pl-4 py-1 block leading-relaxed hover:text-green-500 dark:hover:text-green-400 duration-300 transform font-light
               notion-table-of-contents-item-indent-level-${tocItem.indentLevel} catalog-item `}>
                 <span
                   style={{
