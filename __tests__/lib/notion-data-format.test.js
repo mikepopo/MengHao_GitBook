@@ -1369,6 +1369,27 @@ describe('Notion data format compatibility', () => {
     expect(formatted.page_1.value.type).toBe('header_4')
   })
 
+  it('includes toggle headings before their nested headings and follows shared blocks safely', () => {
+    const block = (type, title, content = [], extra = {}) => ({
+      value: { type, properties: { title: [[title]] }, content, ...extra }
+    })
+    const page = { id: 'root', content: ['h1', 'toggleHeading', 'tail', 'ref'] }
+    const recordMap = { block: {
+      h1: block('header', 'Chapter'),
+      toggleHeading: block('sub_header', 'Folded section', ['text', 'nested'], { format: { toggleable: true } }),
+      text: block('text', 'Paragraph'),
+      nested: block('sub_sub_header', 'Nested heading'),
+      tail: block('sub_header', 'Next section'),
+      ref: block('transclusion_reference', '', [], { format: { transclusion_reference_pointer: { id: 'toggleHeading' } } })
+    } }
+    expect(getPageTableOfContents(page, recordMap)).toEqual([
+      expect.objectContaining({ id: 'h1', text: 'Chapter', indentLevel: 0 }),
+      expect.objectContaining({ id: 'toggleHeading', text: 'Folded section', indentLevel: 1 }),
+      expect.objectContaining({ id: 'nested', text: 'Nested heading', indentLevel: 2 }),
+      expect.objectContaining({ id: 'tail', text: 'Next section', indentLevel: 1 })
+    ])
+  })
+
   it('builds a stable toc for newer heading block types', () => {
     const page = {
       id: 'page_root',
