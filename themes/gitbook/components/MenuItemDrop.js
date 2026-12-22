@@ -1,73 +1,65 @@
 import MenuLink from './MenuLink'
 import { useRouter } from 'next/router'
-import { useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import MenuIcon from './MenuIcon'
 
 export const MenuItemDrop = ({ link }) => {
   const [show, changeShow] = useState(false)
+  const [alignRight, setAlignRight] = useState(false)
+  const menuRef = useRef(null)
+  const itemRef = useRef(null)
   const router = useRouter()
-
-  if (!link || !link.show) {
-    return null
-  }
   const hasSubMenu = link?.subMenus?.length > 0
-  const selected = router.pathname === link.href || router.asPath === link.href
-  return (
-    <li
-      className='cursor-pointer list-none items-center flex mx-2 font-semibold'
-      onMouseOver={() => changeShow(true)}
-      onMouseOut={() => changeShow(false)}>
-      {!hasSubMenu && (
-        <div
-          className={
-            'px-2 h-full whitespace-nowrap duration-300 text-sm justify-between dark:text-gray-300 cursor-pointer flex flex-nowrap items-center ' +
-            (selected
-              ? 'bg-green-600 text-white hover:text-white'
-              : 'hover:text-green-600')
-          }>
-          <MenuLink href={link?.href} target={link?.target}>
-            <MenuIcon item={link} />{link?.name}
-          </MenuLink>
-        </div>
-      )}
 
-      {/* 包含子菜单 */}
-      {hasSubMenu && (
+  useEffect(() => { changeShow(false) }, [router.asPath])
+  useEffect(() => {
+    if (!show) return
+    const closeOutside = event => {
+      if (!itemRef.current?.contains(event.target)) changeShow(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [show])
+  useLayoutEffect(() => {
+    if (!show || !menuRef.current) return
+    const rect = menuRef.current.getBoundingClientRect()
+    if (rect.right > window.innerWidth - 8) setAlignRight(true)
+    else if (rect.left < 8) setAlignRight(false)
+  }, [show, alignRight])
+
+  if (!link || !link.show) return null
+  const selected = router.pathname === link.href || router.asPath === link.href
+  const itemClass = 'gitbook-nav-control dark:text-gray-300 ' +
+    (selected ? 'text-green-600 dark:text-green-400' : 'hover:text-green-600')
+
+  return (
+    <li ref={itemRef} className='gitbook-nav-item list-none font-semibold'
+      onMouseEnter={() => { if (hasSubMenu && window.matchMedia('(hover: hover)').matches) changeShow(true) }}
+      onMouseLeave={() => { if (hasSubMenu && window.matchMedia('(hover: hover)').matches) changeShow(false) }}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) changeShow(false) }}
+      onKeyDown={event => { if (event.key === 'Escape') { changeShow(false); event.currentTarget.querySelector('button')?.focus() } }}>
+      {hasSubMenu ? (
         <>
-          <div
-            className={
-              'px-2 h-full whitespace-nowrap duration-300 text-sm justify-between dark:text-gray-300 cursor-pointer flex flex-nowrap items-center ' +
-              (selected
-                ? 'bg-green-600 text-white hover:text-white'
-                : 'hover:text-green-600')
-            }>
-            <div>
-              <MenuIcon item={link} />{link?.name}
-              {hasSubMenu && (
-                <i
-                  className={`ml-2 fas fa-chevron-down duration-500 transition-all ${show ? ' rotate-180' : ''}`}></i>
-              )}
-            </div>
-          </div>
-          {/* 下拉菜单内容 */}
-          <ul
-            className={`${show ? 'visible opacity-100 top-12 ' : 'invisible opacity-0 top-10 '} border-gray-100  bg-white  dark:bg-black dark:border-gray-800 transition-all duration-300 z-20 absolute block drop-shadow-lg `}>
-            {link?.subMenus?.map((sLink, index) => {
-              return (
-                <li
-                  key={index}
-                  className='not:last-child:border-b-0 border-b text-gray-700 dark:text-gray-200  hover:bg-gray-50 dark:hover:bg-gray-900 tracking-widest transition-all duration-200  dark:border-gray-800 py-3 pr-6 pl-3'>
-                  <MenuLink href={sLink.href} target={link?.target}>
-                    <span className='text-xs'>
-                      <MenuIcon item={sLink} />
-                      {sLink.title}
-                    </span>
-                  </MenuLink>
-                </li>
-              )
-            })}
+          <button type='button' className={itemClass} aria-expanded={show} aria-haspopup='true'
+            onClick={() => changeShow(value => !value)}>
+            <MenuIcon item={link} />{link?.name}
+            <i aria-hidden='true' className={`ml-2 fas fa-chevron-down transition-transform ${show ? 'rotate-180' : ''}`} />
+          </button>
+          <ul ref={menuRef} hidden={!show} style={{ left: alignRight ? 'auto' : 0, right: alignRight ? 0 : 'auto' }}
+            className='gitbook-nav-submenu border border-gray-100 bg-white dark:bg-black dark:border-gray-800 shadow-lg'>
+            {link.subMenus.map((sLink, index) => (
+              <li key={sLink.href || index} className='text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-900 border-b dark:border-gray-800 last:border-b-0'>
+                <MenuLink href={sLink.href} target={sLink.target || link?.target} onClick={() => changeShow(false)}>
+                  <span className='gitbook-nav-submenu-link'><MenuIcon item={sLink} />{sLink.title || sLink.name}</span>
+                </MenuLink>
+              </li>
+            ))}
           </ul>
         </>
+      ) : (
+        <MenuLink href={link?.href} target={link?.target} className={itemClass}>
+          <MenuIcon item={link} />{link?.name}
+        </MenuLink>
       )}
     </li>
   )

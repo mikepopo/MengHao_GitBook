@@ -1,13 +1,11 @@
 import { withoutHomeMenu } from './homeNavigation.mjs'
-import Collapse from '@/components/Collapse'
 import DarkModeButton from '@/components/DarkModeButton'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
 import { SignInButton, SignedOut, UserButton } from '@clerk/nextjs'
-import { useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import CONFIG from '../config'
 import LogoBar from './LogoBar'
-import { MenuBarMobile } from './MenuBarMobile'
 import { MenuItemDrop } from './MenuItemDrop'
 import SearchInput from './SearchInput'
 
@@ -18,8 +16,24 @@ import SearchInput from './SearchInput'
  */
 export default function Header(props) {
   const { className, customNav, customMenu } = props
-  const [isOpen, changeShow] = useState(false)
-  const collapseRef = useRef(null)
+  const headerRef = useRef(null)
+
+  useEffect(() => {
+    const header = headerRef.current
+    if (!header) return
+    const updateHeight = () => {
+      document.documentElement.style.setProperty('--gitbook-header-height', `${header.offsetHeight}px`)
+    }
+    updateHeight()
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateHeight)
+    observer?.observe(header)
+    window.addEventListener('resize', updateHeight)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener('resize', updateHeight)
+      document.documentElement.style.removeProperty('--gitbook-header-height')
+    }
+  }, [])
 
   const { locale } = useGlobal()
 
@@ -52,10 +66,6 @@ export default function Header(props) {
 
   let links = defaultLinks.concat(customNav)
 
-  const toggleMenuOpen = () => {
-    changeShow(!isOpen)
-  }
-
   // 如果 开启自定义菜单，则覆盖Page生成的菜单
   if (siteConfig('CUSTOM_MENU')) {
     links = customMenu
@@ -66,72 +76,31 @@ export default function Header(props) {
   const enableClerk = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 
   return (
-    <div id='top-nav' className={'fixed top-0 w-full z-20 ' + className}>
-      {/* PC端菜单 */}
-      <div className='flex justify-center border-b dark:border-black items-center w-full h-16 bg-white dark:bg-hexo-black-gray'>
-        <div className='px-5 max-w-screen-4xl w-full flex gap-x-3 justify-between items-center'>
-          {/* 左侧*/}
-          <div className='flex'>
-            <LogoBar {...props} />
-
-            {/* 桌面端顶部菜单 */}
-            <div className='hidden 2xl:flex'>
-              {links &&
-                links?.map((link, index) => (
-                  <MenuItemDrop key={index} link={link} />
-                ))}
-            </div>
-          </div>
-
-          {/* 右侧 */}
-          <div className='flex items-center gap-4'>
-            {/* 登录相关 */}
+    <div ref={headerRef} id='top-nav' className={'fixed top-0 w-full z-20 ' + (className || '')}>
+      <div className='gitbook-header border-b dark:border-black bg-white dark:bg-hexo-black-gray'>
+        <div className='gitbook-header-inner max-w-screen-4xl mx-auto'>
+          <div className='gitbook-header-logo'><LogoBar {...props} /></div>
+          <nav className='gitbook-header-nav' aria-label='主导航'>
+            <ul className='gitbook-header-menu'>
+              {links?.map((link, index) => <MenuItemDrop key={link?.href || index} link={link} />)}
+            </ul>
+          </nav>
+          <div className='gitbook-header-actions'>
             {enableClerk && (
               <>
-                <SignedOut>
-                  <SignInButton mode='modal'>
-                    <button className='bg-green-500 hover:bg-green-600 text-white rounded-lg px-3 py-2'>
-                      {locale.COMMON.SIGN_IN}
-                    </button>
-                  </SignInButton>
-                </SignedOut>
+                <SignedOut><SignInButton mode='modal'>
+                  <button className='bg-green-500 hover:bg-green-600 text-white rounded-lg px-3 py-2'>
+                    {locale.COMMON.SIGN_IN}
+                  </button>
+                </SignInButton></SignedOut>
                 <UserButton />
               </>
             )}
-            <DarkModeButton className='text-sm items-center h-full hidden 2xl:flex' />
-            <SearchInput className='hidden md:flex md:w-52' />
-            {/* 折叠按钮、仅移动端显示 */}
-            <div className='mr-1 flex 2xl:hidden justify-end items-center space-x-4  dark:text-gray-200'>
-              <DarkModeButton className='flex text-md items-center h-full' />
-              <div
-                onClick={toggleMenuOpen}
-                className='cursor-pointer text-lg hover:scale-110 duration-150'>
-                {isOpen ? (
-                  <i className='fas fa-times' />
-                ) : (
-                  <i className='fa-solid fa-bars' />
-                )}
-              </div>
-            </div>
+            <SearchInput className='gitbook-header-search flex' />
+            <DarkModeButton className='flex text-md items-center h-full' />
           </div>
         </div>
       </div>
-
-      {/* 移动端折叠菜单 */}
-      <Collapse
-        type='vertical'
-        collapseRef={collapseRef}
-        isOpen={isOpen}
-        className='2xl:hidden'>
-        <div className='bg-white dark:bg-hexo-black-gray pt-1 py-2 2xl:hidden '>
-          <MenuBarMobile
-            {...props}
-            onHeightChange={param =>
-              collapseRef.current?.updateCollapseHeight(param)
-            }
-          />
-        </div>
-      </Collapse>
     </div>
   )
 }

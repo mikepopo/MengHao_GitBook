@@ -159,7 +159,7 @@ const LayoutBase = props => {
           {/* 左侧推拉抽屉 */}
           {fullWidth || hideArticleNavigation ? null : (
             <div className={'hidden md:block relative z-10 '}>
-              <div className='w-80 pt-16 pb-4 sticky top-0 h-screen flex flex-col'>
+              <div className='gitbook-side-sticky w-80 pt-16 pb-4 sticky top-0 h-screen flex flex-col'>
                 {/* 导航 */}
                 <div className='min-h-0 flex-1 overflow-y-auto scroll-hidden pt-10 pl-5'>
                   {/* 嵌入 */}
@@ -201,7 +201,7 @@ const LayoutBase = props => {
           {/*  右侧 */}
           {showRightSidebar && (
             <div className='w-72 hidden xl:block dark:border-transparent flex-shrink-0 relative z-10'>
-              <div className='sticky top-0 h-screen pt-16 pb-4 flex flex-col'>
+              <div className='gitbook-side-sticky sticky top-0 h-screen pt-16 pb-4 flex flex-col'>
                 <div className='min-h-0 flex-1 overflow-y-auto scroll-hidden pb-2' data-catalog-scroll-container>
                   {!isCodeStatsPage && (
                     <>

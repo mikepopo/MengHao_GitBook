@@ -136,6 +136,7 @@ const SearchInput = ({ currentSearch, cRef, className }) => {
       <input
         ref={searchInputRef}
         type='text'
+        aria-label='Search'
         className={`rounded-lg border dark:border-black pl-12 leading-10 placeholder-gray-500 outline-none w-full transition focus:shadow-lg text-black bg-gray-100 dark:bg-black dark:text-white`}
         onFocus={handleFocus}
         onKeyUp={handleKeyUp}
@@ -147,7 +148,7 @@ const SearchInput = ({ currentSearch, cRef, className }) => {
         defaultValue={currentSearch}
       />
       <div
-        className='absolute right-0 mr-4 items-center justify-center py-2 text-gray-400 dark:text-gray-600'
+        className='gitbook-search-shortcut absolute right-0 mr-4 items-center justify-center py-2 text-gray-400 dark:text-gray-600'
         onClick={handleSearch}>
         Ctrl+K
       </div>

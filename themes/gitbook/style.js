@@ -14,9 +14,54 @@ const Style = () => {
         background-color: black;
       }
 
-      /* Keep heading anchors below the fixed 64px GitBook header. */
-      #theme-gitbook .notion-header-anchor {
-        top: -88px;
+      /* Navigation stays visible; wrapping adds rows rather than hiding items. */
+      #theme-gitbook .gitbook-header-inner {
+        display: grid;
+        grid-template-areas: 'logo nav actions';
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0 clamp(8px, 1vw, 16px);
+        padding: 0 20px;
+        min-height: 64px;
+      }
+      #theme-gitbook .gitbook-header-logo { grid-area: logo; min-width: 0; }
+      #theme-gitbook .gitbook-header-nav { grid-area: nav; min-width: 0; }
+      #theme-gitbook .gitbook-header-actions { grid-area: actions; display: flex; align-items: center; gap: 16px; }
+      #theme-gitbook .gitbook-header-menu { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; gap: 0 clamp(2px, .5vw, 10px); }
+      #theme-gitbook .gitbook-nav-item { position: relative; }
+      #theme-gitbook .gitbook-nav-control {
+        display: flex; align-items: center; white-space: nowrap; min-height: 44px;
+        padding: 0 clamp(4px, .6vw, 10px); font-size: clamp(14px, .95vw, 16px);
+      }
+      #theme-gitbook .gitbook-nav-control:focus-visible { outline: 2px solid #2783de; outline-offset: -2px; border-radius: 4px; }
+      #theme-gitbook .gitbook-nav-submenu {
+        position: absolute; top: 100%; z-index: 30; width: max-content;
+        max-width: min(320px, calc(100vw - 16px)); border-radius: 6px;
+      }
+      #theme-gitbook .gitbook-nav-submenu[hidden] { display: none; }
+      #theme-gitbook .gitbook-nav-submenu-link { display: block; padding: 12px 16px; white-space: normal; font-size: 14px; }
+      #theme-gitbook .gitbook-header-search { width: clamp(120px, 14vw, 208px); }
+      #theme-gitbook #center-wrapper,
+      #theme-gitbook .gitbook-side-sticky { padding-top: var(--gitbook-header-height, 64px); }
+      #theme-gitbook .notion-header-anchor { top: calc(-1 * (var(--gitbook-header-height, 64px) + 24px)); }
+      @media (max-width: 1500px) {
+        #theme-gitbook .gitbook-header-inner {
+          grid-template-areas: 'logo actions' 'nav nav';
+          grid-template-columns: minmax(0, 1fr) auto;
+          padding-bottom: 6px;
+        }
+      }
+      @media (max-width: 1200px) {
+        #theme-gitbook .gitbook-search-shortcut { display: none; }
+      }
+      @media (max-width: 767px) {
+        #theme-gitbook .gitbook-header-inner { padding-inline: 12px; }
+        #theme-gitbook .gitbook-header-logo a { font-size: 16px; }
+        #theme-gitbook .gitbook-header-actions { gap: 8px; }
+        #theme-gitbook .gitbook-header-search { width: 108px; }
+        #theme-gitbook .gitbook-header-search input { padding-left: 32px; font-size: 14px; }
+        #theme-gitbook .gitbook-header-search > div:first-child { margin-left: 10px; }
+        #theme-gitbook .gitbook-search-shortcut { display: none; }
       }
 
       /* Article reading rhythm, scoped to GitBook; keep the rest of the site unchanged. */
